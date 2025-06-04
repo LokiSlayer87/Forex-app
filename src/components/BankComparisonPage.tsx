@@ -65,6 +65,42 @@ const bankData: BankData = {
     virtual: { value: 'Yes', status: 'good' },
     support: { value: '3.8/5', status: 'average' }
   },
+  sg: {
+    fee: { value: '€6/month', status: 'average' },
+    opening: { value: '7-10 days', status: 'poor' },
+    sepa: { value: 'Full support', status: 'good' },
+    english: { value: 'Limited', status: 'poor' },
+    student: { value: 'Yes', status: 'good' },
+    atm: { value: '6,500+ ATMs', status: 'good' },
+    app: { value: '4.0/5', status: 'average' },
+    transfer: { value: '€20-30', status: 'poor' },
+    virtual: { value: 'Yes', status: 'good' },
+    support: { value: '3.5/5', status: 'average' }
+  },
+  ca: {
+    fee: { value: '€5/month', status: 'good' },
+    opening: { value: '3-5 days', status: 'good' },
+    sepa: { value: 'Full support', status: 'good' },
+    english: { value: 'Basic', status: 'poor' },
+    student: { value: 'Yes', status: 'good' },
+    atm: { value: '8,000+ ATMs', status: 'good' },
+    app: { value: '4.1/5', status: 'good' },
+    transfer: { value: '€10-20', status: 'average' },
+    virtual: { value: 'Limited', status: 'average' },
+    support: { value: '3.9/5', status: 'average' }
+  },
+  lbp: {
+    fee: { value: '€3/month', status: 'good' },
+    opening: { value: '5-8 days', status: 'average' },
+    sepa: { value: 'Full support', status: 'good' },
+    english: { value: 'Very limited', status: 'poor' },
+    student: { value: 'Basic', status: 'average' },
+    atm: { value: '17,000+ ATMs', status: 'good' },
+    app: { value: '3.8/5', status: 'average' },
+    transfer: { value: '€12-18', status: 'average' },
+    virtual: { value: 'No', status: 'poor' },
+    support: { value: '3.6/5', status: 'average' }
+  },
   n26: {
     fee: { value: 'Free', status: 'good' },
     opening: { value: '1-2 days', status: 'good' },
@@ -88,6 +124,30 @@ const bankData: BankData = {
     transfer: { value: 'Free (limits)', status: 'good' },
     virtual: { value: 'Yes', status: 'good' },
     support: { value: '3.9/5', status: 'average' }
+  },
+  hello: {
+    fee: { value: 'Free', status: 'good' },
+    opening: { value: '2-3 days', status: 'good' },
+    sepa: { value: 'Full support', status: 'good' },
+    english: { value: 'Good support', status: 'good' },
+    student: { value: 'Yes', status: 'good' },
+    atm: { value: '6,500+ ATMs', status: 'good' },
+    app: { value: '4.3/5', status: 'good' },
+    transfer: { value: '€1-5', status: 'good' },
+    virtual: { value: 'Yes', status: 'good' },
+    support: { value: '4.0/5', status: 'good' }
+  },
+  lcl: {
+    fee: { value: '€8/month', status: 'average' },
+    opening: { value: '4-6 days', status: 'average' },
+    sepa: { value: 'Full support', status: 'good' },
+    english: { value: 'Basic', status: 'poor' },
+    student: { value: 'Yes', status: 'good' },
+    atm: { value: '7,500+ ATMs', status: 'good' },
+    app: { value: '4.0/5', status: 'average' },
+    transfer: { value: '€15-22', status: 'average' },
+    virtual: { value: 'Yes', status: 'good' },
+    support: { value: '3.7/5', status: 'average' }
   }
 };
 
