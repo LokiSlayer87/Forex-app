@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, DollarSign, Calendar, BookOpen, CreditCard, Smartphone } from "lucide-react";
+import { TrendingUp, DollarSign, Calendar, BookOpen, CreditCard, Smartphone, Building2 } from "lucide-react";
 
 const LandingPage = () => {
   return (
@@ -18,11 +18,17 @@ const LandingPage = () => {
             </div>
             <div className="hidden md:block">
               <div className="ml-10 flex items-baseline space-x-4">
+                <Link to="/home" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                  Dashboard
+                </Link>
                 <Link to="/dashboard" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                   Exchange Rates
                 </Link>
                 <Link to="/tuition-scheduler" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                   Tuition Scheduler
+                </Link>
+                <Link to="/bank-comparison" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                  Compare Banks
                 </Link>
                 <Link to="/blog" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                   Student Guide
@@ -51,7 +57,7 @@ const LandingPage = () => {
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600"> International Students</span>
               </h1>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Monitor exchange rates, schedule tuition payments, and navigate student life in France with our comprehensive platform designed specifically for international students.
+                Monitor exchange rates, schedule tuition payments, compare banks, and navigate student life in France with our comprehensive platform designed specifically for international students.
               </p>
             </div>
             
@@ -61,9 +67,9 @@ const LandingPage = () => {
                   Get Started Free
                 </Button>
               </Link>
-              <Link to="/dashboard">
+              <Link to="/home">
                 <Button size="lg" variant="outline" className="px-8 py-4 text-lg">
-                  View Live Rates
+                  View Dashboard
                 </Button>
               </Link>
             </div>
@@ -94,11 +100,11 @@ const LandingPage = () => {
               Everything You Need as an International Student
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              From currency monitoring to tuition management, we've got your financial needs covered.
+              From currency monitoring to bank comparison, we've got your financial needs covered.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-4 gap-6">
             <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="text-center">
                 <div className="mx-auto w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
@@ -140,7 +146,26 @@ const LandingPage = () => {
             <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="text-center">
                 <div className="mx-auto w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                  <BookOpen className="h-6 w-6 text-purple-600" />
+                  <Building2 className="h-6 w-6 text-purple-600" />
+                </div>
+                <CardTitle className="text-xl">Compare Banks</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center space-y-4">
+                <p className="text-gray-600">
+                  Find the best bank for international students. Compare fees, services, and student offers side by side.
+                </p>
+                <Link to="/bank-comparison">
+                  <Button variant="outline" className="w-full">
+                    Compare Banks
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
+              <CardHeader className="text-center">
+                <div className="mx-auto w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                  <BookOpen className="h-6 w-6 text-orange-600" />
                 </div>
                 <CardTitle className="text-xl">Student Life Guide</CardTitle>
               </CardHeader>
@@ -198,9 +223,9 @@ const LandingPage = () => {
                 Start Free Today
               </Button>
             </Link>
-            <Link to="/blog">
+            <Link to="/home">
               <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 px-8 py-4 text-lg">
-                Learn More
+                View Dashboard
               </Button>
             </Link>
           </div>
@@ -222,6 +247,7 @@ const LandingPage = () => {
               <ul className="space-y-2 text-gray-400">
                 <li><Link to="/dashboard" className="hover:text-white transition-colors">Exchange Rates</Link></li>
                 <li><Link to="/tuition-scheduler" className="hover:text-white transition-colors">Payment Scheduler</Link></li>
+                <li><Link to="/bank-comparison" className="hover:text-white transition-colors">Bank Comparison</Link></li>
                 <li><Link to="/blog" className="hover:text-white transition-colors">Student Guides</Link></li>
               </ul>
             </div>
