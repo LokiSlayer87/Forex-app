@@ -15,9 +15,9 @@ const ProfilePage = () => {
   });
   
   const [profile, setProfile] = useState({
-    name: 'Jean Dupont',
-    email: 'jean.dupont@email.com',
-    phone: '+33 6 12 34 56 78',
+    name: 'John Doe',
+    email: 'john.doe@email.com',
+    phone: '+1 555 123 4567',
     avatar: '/placeholder.svg'
   });
 
@@ -35,21 +35,21 @@ const ProfilePage = () => {
 
   const handleSavePassword = () => {
     if (passwords.new !== passwords.confirm) {
-      alert('Les mots de passe ne correspondent pas');
+      alert('Passwords do not match');
       return;
     }
     setIsEditing({...isEditing, password: false});
     setPasswords({ current: '', new: '', confirm: '' });
     // Here you would typically update password via backend
     console.log('Password updated');
-    alert('Mot de passe mis à jour avec succès');
+    alert('Password updated successfully');
   };
 
   const handleDeleteAccount = () => {
-    const confirmed = window.confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');
+    const confirmed = window.confirm('Are you sure you want to delete your account? This action is irreversible.');
     if (confirmed) {
       console.log('Account deletion requested');
-      alert('Demande de suppression de compte soumise');
+      alert('Account deletion request submitted');
     }
   };
 
@@ -59,10 +59,10 @@ const ProfilePage = () => {
       <div className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            👤 Mon Profil
+            👤 My Profile
           </h1>
           <p className="text-gray-600">
-            Gérez vos informations personnelles et paramètres de compte
+            Manage your personal information and account settings
           </p>
         </div>
       </div>
@@ -98,7 +98,7 @@ const ProfilePage = () => {
         {/* Personal Information */}
         <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-6">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Informations Personnelles</CardTitle>
+            <CardTitle>Personal Information</CardTitle>
             {!isEditing.personal ? (
               <Button
                 variant="outline"
@@ -106,7 +106,7 @@ const ProfilePage = () => {
                 onClick={() => setIsEditing({...isEditing, personal: true})}
               >
                 <Edit2 className="h-4 w-4 mr-2" />
-                Modifier
+                Edit
               </Button>
             ) : (
               <div className="flex gap-2">
@@ -116,14 +116,14 @@ const ProfilePage = () => {
                   onClick={() => setIsEditing({...isEditing, personal: false})}
                 >
                   <X className="h-4 w-4 mr-2" />
-                  Annuler
+                  Cancel
                 </Button>
                 <Button
                   size="sm"
                   onClick={handleSavePersonal}
                 >
                   <Save className="h-4 w-4 mr-2" />
-                  Sauvegarder
+                  Save
                 </Button>
               </div>
             )}
@@ -131,7 +131,7 @@ const ProfilePage = () => {
           <CardContent>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="name">Nom complet</Label>
+                <Label htmlFor="name">Full Name</Label>
                 <Input
                   id="name"
                   value={profile.name}
@@ -152,7 +152,7 @@ const ProfilePage = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="phone">Téléphone</Label>
+                <Label htmlFor="phone">Phone</Label>
                 <Input
                   id="phone"
                   value={profile.phone}
@@ -168,7 +168,7 @@ const ProfilePage = () => {
         {/* Change Password */}
         <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-6">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Changer le Mot de Passe</CardTitle>
+            <CardTitle>Change Password</CardTitle>
             {!isEditing.password ? (
               <Button
                 variant="outline"
@@ -176,7 +176,7 @@ const ProfilePage = () => {
                 onClick={() => setIsEditing({...isEditing, password: true})}
               >
                 <Edit2 className="h-4 w-4 mr-2" />
-                Modifier
+                Edit
               </Button>
             ) : (
               <div className="flex gap-2">
@@ -186,14 +186,14 @@ const ProfilePage = () => {
                   onClick={() => setIsEditing({...isEditing, password: false})}
                 >
                   <X className="h-4 w-4 mr-2" />
-                  Annuler
+                  Cancel
                 </Button>
                 <Button
                   size="sm"
                   onClick={handleSavePassword}
                 >
                   <Save className="h-4 w-4 mr-2" />
-                  Sauvegarder
+                  Save
                 </Button>
               </div>
             )}
@@ -202,7 +202,7 @@ const ProfilePage = () => {
             {isEditing.password ? (
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="current-password">Mot de passe actuel</Label>
+                  <Label htmlFor="current-password">Current Password</Label>
                   <Input
                     id="current-password"
                     type="password"
@@ -212,7 +212,7 @@ const ProfilePage = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="new-password">Nouveau mot de passe</Label>
+                  <Label htmlFor="new-password">New Password</Label>
                   <Input
                     id="new-password"
                     type="password"
@@ -222,7 +222,7 @@ const ProfilePage = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="confirm-password">Confirmer le nouveau mot de passe</Label>
+                  <Label htmlFor="confirm-password">Confirm New Password</Label>
                   <Input
                     id="confirm-password"
                     type="password"
@@ -234,7 +234,7 @@ const ProfilePage = () => {
               </div>
             ) : (
               <p className="text-gray-600">
-                Cliquez sur "Modifier" pour changer votre mot de passe
+                Click "Edit" to change your password
               </p>
             )}
           </CardContent>
@@ -243,14 +243,14 @@ const ProfilePage = () => {
         {/* Danger Zone */}
         <Card className="bg-red-50/70 backdrop-blur-sm border-red-200">
           <CardHeader>
-            <CardTitle className="text-red-700">Zone de Danger</CardTitle>
+            <CardTitle className="text-red-700">Danger Zone</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-medium text-red-700">Supprimer le Compte</h3>
+                <h3 className="font-medium text-red-700">Delete Account</h3>
                 <p className="text-sm text-red-600">
-                  Cette action est irréversible et supprimera toutes vos données.
+                  This action is irreversible and will delete all your data.
                 </p>
               </div>
               <Button
@@ -258,7 +258,7 @@ const ProfilePage = () => {
                 onClick={handleDeleteAccount}
               >
                 <Trash2 className="h-4 w-4 mr-2" />
-                Supprimer le Compte
+                Delete Account
               </Button>
             </div>
           </CardContent>
