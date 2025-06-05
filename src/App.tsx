@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,6 +13,7 @@ import TuitionScheduler from "./pages/TuitionScheduler";
 import BankComparison from "./pages/BankComparison";
 import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
+import FinancialGlossary from "./pages/FinancialGlossary";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +33,7 @@ const App = () => (
           <Route path="/tuition-scheduler" element={<TuitionScheduler />} />
           <Route path="/bank-comparison" element={<BankComparison />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/glossary" element={<FinancialGlossary />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
