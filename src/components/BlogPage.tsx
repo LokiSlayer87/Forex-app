@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BookOpen, Search, Calendar, User, ArrowRight } from "lucide-react";
+import { BookOpen, Search, Calendar, User, ArrowRight, ArrowLeft, Bell, TrendingUp, Building2, Home } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const BlogPage = () => {
   const blogPosts = [
@@ -69,11 +70,24 @@ const BlogPage = () => {
     }
   ];
 
-  const categories = ["All", "Visa & Legal", "Housing", "Finance", "Healthcare", "Employment", "Language"];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-20">
+      {/* Header with Back Button and Notification */}
+      <div className="bg-white/80 backdrop-blur-md shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <Link to="/home">
+              <Button variant="ghost" size="sm" className="flex items-center gap-2">
+                <ArrowLeft className="h-4 w-4" />
+                Back to Home
+              </Button>
+            </Link>
+            <Bell className="h-6 w-6 text-gray-700" />
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto space-y-6 p-4">
         {/* Header */}
         <div className="text-center space-y-4 pt-6">
           <div className="flex justify-center">
@@ -86,26 +100,15 @@ const BlogPage = () => {
           </p>
         </div>
 
-        {/* Search and Filters */}
+        {/* Search */}
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
-          <CardContent className="p-6 space-y-4">
+          <CardContent className="p-6">
             <div className="relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 placeholder="Search articles..."
                 className="pl-10"
               />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <Badge
-                  key={category}
-                  variant={category === "All" ? "default" : "outline"}
-                  className="cursor-pointer hover:bg-blue-100"
-                >
-                  {category}
-                </Badge>
-              ))}
             </div>
           </CardContent>
         </Card>
@@ -192,6 +195,41 @@ const BlogPage = () => {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-white/20">
+        <div className="max-w-md mx-auto px-4 py-3">
+          <div className="flex justify-around">
+            <Link to="/home" className="flex flex-col items-center gap-1">
+              <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                <Home className="w-4 h-4 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Home</span>
+            </Link>
+            
+            <Link to="/dashboard" className="flex flex-col items-center gap-1">
+              <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                <TrendingUp className="w-4 h-4 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Rates</span>
+            </Link>
+            
+            <Link to="/tuition-scheduler" className="flex flex-col items-center gap-1">
+              <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                <Calendar className="w-4 h-4 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Payments</span>
+            </Link>
+            
+            <Link to="/bank-comparison" className="flex flex-col items-center gap-1">
+              <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                <Building2 className="w-4 h-4 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Banks</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
