@@ -40,6 +40,15 @@ const AuthForms = ({ type }: AuthFormsProps) => {
     }
   };
 
+  const handleAdminOverride = async () => {
+    try {
+      // Admin override - bypass authentication for prototyping
+      await login('admin@test.com', 'password');
+    } catch (err) {
+      console.error('Admin override failed:', err);
+    }
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
       ...prev,
@@ -135,6 +144,19 @@ const AuthForms = ({ type }: AuthFormsProps) => {
               {isLoading ? 'Please wait...' : (type === 'login' ? 'Sign In' : 'Create Account')}
             </Button>
           </form>
+
+          {type === 'login' && (
+            <div className="mt-4">
+              <Button 
+                onClick={handleAdminOverride}
+                variant="outline"
+                className="w-full border-orange-400 text-orange-600 hover:bg-orange-50"
+                disabled={isLoading}
+              >
+                🔧 Admin Override (Prototype)
+              </Button>
+            </div>
+          )}
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
