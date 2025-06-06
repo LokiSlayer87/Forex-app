@@ -33,7 +33,7 @@ const onboardingSteps = [
     title: "Get Started Today",
     description: "Join thousands of students managing their money smarter",
     illustration: "🚀",
-    buttonText: "Continue"
+    buttonText: "Continue to Dashboard"
   }
 ];
 
@@ -45,7 +45,8 @@ const OnboardingFlow = () => {
     if (currentStep < onboardingSteps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      navigate('/signup');
+      // Mark onboarding as complete and redirect to dashboard
+      navigate('/dashboard');
     }
   };
 
@@ -92,10 +93,10 @@ const OnboardingFlow = () => {
           {/* Skip option */}
           {currentStep > 0 && (
             <button 
-              onClick={() => navigate('/signup')}
+              onClick={() => navigate('/dashboard')}
               className="mt-4 text-sm text-gray-500 hover:text-gray-700"
             >
-              Skip
+              Skip to Dashboard
             </button>
           )}
         </CardContent>
