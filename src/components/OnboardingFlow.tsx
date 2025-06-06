@@ -6,12 +6,6 @@ import { useNavigate } from "react-router-dom";
 
 const onboardingSteps = [
   {
-    title: "Welcome to ForEX",
-    description: "Your student friendly guide to money",
-    illustration: "🎯",
-    buttonText: "Get Started"
-  },
-  {
     title: "International Transactions",
     description: "Send money across borders with ease and competitive rates",
     illustration: "🌍",
@@ -33,7 +27,7 @@ const onboardingSteps = [
     title: "Get Started Today",
     description: "Join thousands of students managing their money smarter",
     illustration: "🚀",
-    buttonText: "Continue to Dashboard"
+    buttonText: "Continue to Login"
   }
 ];
 
@@ -45,8 +39,8 @@ const OnboardingFlow = () => {
     if (currentStep < onboardingSteps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      // Mark onboarding as complete and redirect to dashboard
-      navigate('/dashboard');
+      // After onboarding, go to login/signup
+      navigate('/login');
     }
   };
 
@@ -91,14 +85,12 @@ const OnboardingFlow = () => {
           </Button>
 
           {/* Skip option */}
-          {currentStep > 0 && (
-            <button 
-              onClick={() => navigate('/dashboard')}
-              className="mt-4 text-sm text-gray-500 hover:text-gray-700"
-            >
-              Skip to Dashboard
-            </button>
-          )}
+          <button 
+            onClick={() => navigate('/login')}
+            className="mt-4 text-sm text-gray-500 hover:text-gray-700"
+          >
+            Skip to Login
+          </button>
         </CardContent>
       </Card>
     </div>

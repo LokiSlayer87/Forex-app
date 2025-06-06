@@ -1,10 +1,9 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, CreditCard, Building2, BookOpen, Calendar, Menu, Bell } from "lucide-react";
+import { TrendingUp, CreditCard, Building2, BookOpen, Calendar, Menu, Bell } from "lucide-react";
 
 const Home = () => {
   return (
@@ -112,11 +111,10 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Latest News */}
+        {/* Latest Activity */}
         <div className="mt-8">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Latest News</h2>
-            <Link to="/blog" className="text-blue-600 text-sm">See All</Link>
+            <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
           </div>
           
           <div className="space-y-3">

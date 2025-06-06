@@ -7,7 +7,6 @@ interface User {
   name: string;
   email: string;
   avatar?: string;
-  isFirstLogin?: boolean;
 }
 
 interface AuthContextType {
@@ -55,9 +54,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   // Redirect logic
   useEffect(() => {
     if (!isLoading) {
-      // Redirect root to /home
+      // Redirect root to splash screen
       if (location.pathname === '/') {
-        navigate('/home', { replace: true });
+        navigate('/splash', { replace: true });
       }
       
       // Protected routes - redirect to login if not authenticated
@@ -76,19 +75,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         id: '1',
         name: 'John Doe',
         email: email,
-        avatar: '/placeholder.svg',
-        isFirstLogin: false // Set to true for new users
+        avatar: '/placeholder.svg'
       };
       
       setUser(mockUser);
       localStorage.setItem('user', JSON.stringify(mockUser));
       
-      // Navigate based on user status
-      if (mockUser.isFirstLogin) {
-        navigate('/onboarding');
-      } else {
-        navigate('/dashboard');
-      }
+      // Navigate to home after login
+      navigate('/home');
     } catch (error) {
       throw new Error('Login failed');
     } finally {
@@ -104,15 +98,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         id: Date.now().toString(),
         name: name,
         email: email,
-        avatar: '/placeholder.svg',
-        isFirstLogin: true
+        avatar: '/placeholder.svg'
       };
       
       setUser(newUser);
       localStorage.setItem('user', JSON.stringify(newUser));
       
-      // Always go to onboarding for new users
-      navigate('/onboarding');
+      // Navigate to home after signup
+      navigate('/home');
     } catch (error) {
       throw new Error('Signup failed');
     } finally {
@@ -123,7 +116,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
-    navigate('/home');
+    navigate('/login');
   };
 
   const value: AuthContextType = {
