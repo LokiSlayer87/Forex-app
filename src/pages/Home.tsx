@@ -12,7 +12,7 @@ const Home = () => {
       <div className="bg-white/80 backdrop-blur-md shadow-sm">
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
-            <Menu className="h-6 w-6 text-gray-700" />
+            {/* <Menu className="h-6 w-6 text-gray-700" /> */}
             <Bell className="h-6 w-6 text-gray-700" />
           </div>
           <div className="mt-4">
