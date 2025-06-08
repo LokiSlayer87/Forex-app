@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,6 +25,7 @@ import FinancialGlossary from "./pages/FinancialGlossary";
 import Help from "./pages/Help";
 import Profile from "./pages/Profile";
 import Security from "./pages/Security";
+import CurrencyForecast from "./pages/CurrencyForecast";
 
 const queryClient = new QueryClient();
 
@@ -91,6 +91,11 @@ const AppContent = () => {
         <Route path="/security" element={
           <ProtectedRoute>
             <Security />
+          </ProtectedRoute>
+        } />
+        <Route path="/currency-forecast" element={
+          <ProtectedRoute>
+            <CurrencyForecast />
           </ProtectedRoute>
         } />
         
