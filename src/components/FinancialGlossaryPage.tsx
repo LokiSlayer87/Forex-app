@@ -81,10 +81,10 @@ const FinancialGlossaryPage = () => {
       <div className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            📘 Glossaire Financier Multilingue
+            📘 Multilingual Financial Glossary
           </h1>
           <p className="text-gray-600">
-            Découvrez les termes financiers en français, anglais et chinois
+            Discover financial terms in French, English and Chinese
           </p>
         </div>
       </div>
@@ -96,7 +96,7 @@ const FinancialGlossaryPage = () => {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               type="text"
-              placeholder="Rechercher un terme financier..."
+              placeholder="Search for a financial term..."
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -126,7 +126,7 @@ const FinancialGlossaryPage = () => {
 
         {/* Results Count */}
         <div className="mb-4 text-center text-gray-600">
-          {filteredGlossary.length} terme{filteredGlossary.length !== 1 ? 's' : ''} trouvé{filteredGlossary.length !== 1 ? 's' : ''}
+          {filteredGlossary.length} term{filteredGlossary.length !== 1 ? 's' : ''} found
         </div>
 
         {/* Glossary Entries */}
@@ -155,7 +155,7 @@ const FinancialGlossaryPage = () => {
 
         {filteredGlossary.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-500">Aucun terme trouvé pour votre recherche.</p>
+            <p className="text-gray-500">No terms found for your search.</p>
           </div>
         )}
       </div>

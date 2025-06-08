@@ -33,6 +33,30 @@ export type Database = {
         }
         Relationships: []
       }
+      UserInputs: {
+        Row: {
+          currency: string
+          enddate: string | null
+          id: number
+          processed: boolean | null
+          startdate: string | null
+        }
+        Insert: {
+          currency: string
+          enddate?: string | null
+          id?: number
+          processed?: boolean | null
+          startdate?: string | null
+        }
+        Update: {
+          currency?: string
+          enddate?: string | null
+          id?: number
+          processed?: boolean | null
+          startdate?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

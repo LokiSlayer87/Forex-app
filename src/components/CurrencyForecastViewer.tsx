@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +20,7 @@ interface ForecastData {
 const CurrencyForecastViewer = () => {
   const [selectedPair, setSelectedPair] = useState<string>("");
   const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState<string>("");
   const [forecastData, setForecastData] = useState<ForecastData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -32,27 +31,73 @@ const CurrencyForecastViewer = () => {
   const minDateString = minDate.toISOString().split('T')[0];
 
   const currencyPairs = [
-    { value: "EUR/INR", label: "EUR/INR" },
-    { value: "USD/INR", label: "USD/INR" },
-    { value: "YEN/INR", label: "YEN/INR" },
-    { value: "YUAN/INR", label: "YUAN/INR" }
+    { value: "EURINR", label: "EUR/INR" },
+    { value: "EURUSD", label: "EUR/USD" },
+    { value: "EURCNH", label: "EUR/CNH" },
+    { value: "EURJPY", label: "EUR/JPY" }
   ];
+
+  const validateForm = () => {
+    if (!selectedPair) {
+      toast({
+        title: "Missing Information",
+        description: "Please select a currency pair.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    if (!startDate || !endDate) {
+      toast({
+        title: "Missing Information",
+        description: "Please select both start and end dates.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    if (new Date(endDate) <= new Date(startDate)) {
+      toast({
+        title: "Invalid Date Range",
+        description: "End date must be after start date.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    return true;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!selectedPair || !startDate) {
-      toast({
-        title: "Missing Information",
-        description: "Please select a currency pair and start date.",
-        variant: "destructive",
-      });
+    if (!validateForm()) {
       return;
     }
 
     setIsLoading(true);
     
     try {
+      // Insert into UserInputs table
+      const { error: insertError } = await supabase
+        .from('UserInputs')
+        .insert({
+          currency: selectedPair,
+          startdate: startDate,
+          enddate: endDate,
+          processed: false
+        });
+
+      if (insertError) {
+        throw insertError;
+      }
+
+      toast({
+        title: "Request Submitted",
+        description: "Your forecast request has been submitted successfully.",
+      });
+
+      // Fetch existing forecast data
       const { data, error } = await supabase
         .from('Forecast_Results')
         .select('*')
@@ -70,14 +115,14 @@ const CurrencyForecastViewer = () => {
       if (!data || data.length === 0) {
         toast({
           title: "No Data Found",
-          description: "No forecast data available for the selected criteria.",
+          description: "No forecast data available for the selected criteria. Your request has been queued for processing.",
         });
       }
     } catch (error) {
-      console.error('Error fetching forecast data:', error);
+      console.error('Error submitting forecast request:', error);
       toast({
         title: "Error",
-        description: "Failed to fetch forecast data. Please try again.",
+        description: "Failed to submit forecast request. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -161,12 +206,9 @@ const CurrencyForecastViewer = () => {
                     id="end-date"
                     type="date"
                     value={endDate}
-                    disabled
-                    className="bg-gray-100"
+                    onChange={(e) => setEndDate(e.target.value)}
+                    min={startDate}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    End date is locked to today's date
-                  </p>
                 </div>
 
                 <Button 
@@ -174,7 +216,7 @@ const CurrencyForecastViewer = () => {
                   className="w-full"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Loading..." : "View Predictions"}
+                  {isLoading ? "Submitting..." : "View Predictions"}
                 </Button>
               </form>
             </CardContent>
