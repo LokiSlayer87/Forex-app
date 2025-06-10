@@ -3,7 +3,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, CreditCard, Building2, BookOpen, Calendar, Menu, Bell } from "lucide-react";
+import { TrendingUp, CreditCard, Building2, BookOpen, Calendar, Menu, Bell, LineChart } from "lucide-react";
 
 const Home = () => {
   return (
@@ -54,6 +54,16 @@ const Home = () => {
                 <Calendar className="h-8 w-8 text-green-600 mx-auto mb-2" />
                 <h3 className="font-semibold text-sm">Payment Scheduler</h3>
                 <p className="text-xs text-gray-600">Manage tuition payments</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/currency-forecast">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 hover:shadow-lg transition-all">
+              <CardContent className="p-4 text-center">
+                <LineChart className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
+                <h3 className="font-semibold text-sm">Currency Forecast</h3>
+                <p className="text-xs text-gray-600">Predict exchange rates</p>
               </CardContent>
             </Card>
           </Link>
@@ -173,6 +183,13 @@ const Home = () => {
                   <Calendar className="w-4 h-4 text-gray-600" />
                 </div>
                 <span className="text-xs text-gray-600">Payments</span>
+              </Link>
+
+              <Link to="/currency-forecast" className="flex flex-col items-center gap-1">
+                <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                  <LineChart className="w-4 h-4 text-gray-600" />
+                </div>
+                <span className="text-xs text-gray-600">Forecast</span>
               </Link>
               
               <Link to="/bank-comparison" className="flex flex-col items-center gap-1">

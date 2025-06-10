@@ -20,7 +20,8 @@ import {
   User, 
   LogOut,
   Menu,
-  LayoutDashboard
+  LayoutDashboard,
+  LineChart
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -56,6 +57,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
     { to: '/home', label: 'Home', icon: Home },
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/tuition-scheduler', label: 'Scheduler', icon: Calendar },
+    { to: '/currency-forecast', label: 'Forecast', icon: LineChart },
     { to: '/bank-comparison', label: 'Banks', icon: Building2 },
     { to: '/profile', label: 'Profile', icon: User },
   ];
