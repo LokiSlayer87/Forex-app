@@ -31,6 +31,11 @@ const CurrencyForecastViewer = () => {
   minDate.setMonth(minDate.getMonth() - 6);
   const minDateString = minDate.toISOString().split('T')[0];
 
+  // Load existing forecast data on component mount
+  useEffect(() => {
+    loadExistingForecastData();
+  }, []);
+
   // Set up real-time subscription for forecast results
   useEffect(() => {
     const channel = supabase
@@ -44,9 +49,12 @@ const CurrencyForecastViewer = () => {
         },
         (payload) => {
           console.log('Real-time update received:', payload);
-          // If we're currently processing and new data comes in for our currency/date range
-          if (isProcessing && selectedPair && startDate && endDate) {
+          // Refresh data when any change occurs
+          if (selectedPair && startDate && endDate) {
             fetchForecastData();
+          } else {
+            // Load all existing data if no specific filters
+            loadExistingForecastData();
           }
         }
       )
@@ -55,7 +63,7 @@ const CurrencyForecastViewer = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isProcessing, selectedPair, startDate, endDate]);
+  }, [selectedPair, startDate, endDate]);
 
   // Monitor UserInputs table for processing status
   useEffect(() => {
@@ -89,8 +97,8 @@ const CurrencyForecastViewer = () => {
       }
     };
 
-    // Check every 3 seconds
-    const interval = setInterval(checkProcessingStatus, 3000);
+    // Check every 2 seconds for faster response
+    const interval = setInterval(checkProcessingStatus, 2000);
 
     // Cleanup interval after 2 minutes to prevent infinite polling
     const timeout = setTimeout(() => {
@@ -99,9 +107,11 @@ const CurrencyForecastViewer = () => {
         setIsProcessing(false);
         toast({
           title: "Processing Timeout",
-          description: "The prediction is taking longer than expected. Please try again later.",
+          description: "The prediction is taking longer than expected. Displaying existing results.",
           variant: "destructive",
         });
+        // Fallback to existing data
+        loadExistingForecastData();
       }
     }, 120000); // 2 minutes
 
@@ -110,6 +120,28 @@ const CurrencyForecastViewer = () => {
       clearTimeout(timeout);
     };
   }, [isProcessing, selectedPair, startDate, endDate]);
+
+  const loadExistingForecastData = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('Forecast_Results')
+        .select('*')
+        .order('date', { ascending: true })
+        .limit(100); // Limit to most recent 100 records
+
+      if (error) {
+        throw error;
+      }
+
+      setForecastData(data || []);
+      
+      if (data && data.length > 0) {
+        console.log(`Loaded ${data.length} existing forecast records`);
+      }
+    } catch (error) {
+      console.error('Error loading existing forecast data:', error);
+    }
+  };
 
   const validateForm = () => {
     if (!selectedPair) {
@@ -165,14 +197,24 @@ const CurrencyForecastViewer = () => {
           title: "Prediction Complete",
           description: `Found ${data.length} forecast results for ${selectedPair}.`,
         });
+      } else {
+        // If no specific results found, show existing data
+        toast({
+          title: "No Results Found",
+          description: "No forecast data found for the selected criteria. Showing existing results.",
+          variant: "destructive",
+        });
+        await loadExistingForecastData();
       }
     } catch (error) {
       console.error('Error fetching forecast data:', error);
       toast({
         title: "Error",
-        description: "Failed to fetch forecast data. Please try again.",
+        description: "Failed to fetch forecast data. Showing existing results.",
         variant: "destructive",
       });
+      // Fallback to existing data
+      await loadExistingForecastData();
     }
   };
 
@@ -265,7 +307,7 @@ const CurrencyForecastViewer = () => {
           )}
         </div>
 
-        {!isProcessing && <ForecastTable data={forecastData} />}
+        <ForecastTable data={forecastData} />
       </div>
 
       <BottomNavigation />
