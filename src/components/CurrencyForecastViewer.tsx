@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -25,10 +26,17 @@ const CurrencyForecastViewer = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
-  // Calculate minimum date (6 months ago)
+  // Calculate minimum date (6 months ago) and set current date as default end date
   const minDate = new Date();
   minDate.setMonth(minDate.getMonth() - 6);
   const minDateString = minDate.toISOString().split('T')[0];
+  
+  const currentDate = new Date().toISOString().split('T')[0];
+
+  // Set default end date to current date on component mount
+  useEffect(() => {
+    setEndDate(currentDate);
+  }, [currentDate]);
 
   // Load existing forecast data on component mount
   useEffect(() => {
@@ -52,7 +60,7 @@ const CurrencyForecastViewer = () => {
           if (selectedPair && startDate && endDate) {
             fetchForecastData();
           } else {
-            // Load all existing data if no specific filters
+            // Load existing data for selected pair if available
             loadExistingForecastData();
           }
         }
@@ -122,11 +130,18 @@ const CurrencyForecastViewer = () => {
 
   const loadExistingForecastData = async () => {
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('Forecast_Results')
         .select('*')
-        .order('date', { ascending: true })
-        .limit(10); // Limit to 10 latest records
+        .order('date', { ascending: false })
+        .limit(10);
+
+      // Filter by selected currency pair if one is selected
+      if (selectedPair) {
+        query = query.eq('currency', selectedPair);
+      }
+
+      const { data, error } = await query;
 
       if (error) {
         throw error;
@@ -135,7 +150,8 @@ const CurrencyForecastViewer = () => {
       setForecastData(data || []);
       
       if (data && data.length > 0) {
-        console.log(`Loaded ${data.length} existing forecast records`);
+        const pairText = selectedPair ? ` for ${selectedPair}` : '';
+        console.log(`Loaded ${data.length} existing forecast records${pairText}`);
       }
     } catch (error) {
       console.error('Error loading existing forecast data:', error);
@@ -197,7 +213,7 @@ const CurrencyForecastViewer = () => {
           description: `Found ${data.length} forecast results for ${selectedPair}.`,
         });
       } else {
-        // If no specific results found, show existing data
+        // If no specific results found, show existing data for the selected pair
         toast({
           title: "No Results Found",
           description: "No forecast data found for the selected criteria. Showing existing results.",
@@ -263,6 +279,13 @@ const CurrencyForecastViewer = () => {
       setIsLoading(false);
     }
   };
+
+  // Update forecast data when selected pair changes
+  useEffect(() => {
+    if (selectedPair) {
+      loadExistingForecastData();
+    }
+  }, [selectedPair]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
