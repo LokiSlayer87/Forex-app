@@ -7,6 +7,8 @@ import ForecastForm from "./forecast/ForecastForm";
 import ForecastChart from "./forecast/ForecastChart";
 import ForecastTable from "./forecast/ForecastTable";
 import BottomNavigation from "./forecast/BottomNavigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader } from "lucide-react";
 
 interface ForecastData {
   id: number;
@@ -21,6 +23,7 @@ const CurrencyForecastViewer = () => {
   const [endDate, setEndDate] = useState<string>("");
   const [forecastData, setForecastData] = useState<ForecastData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
   // Calculate minimum date (6 months ago)
@@ -28,7 +31,7 @@ const CurrencyForecastViewer = () => {
   minDate.setMonth(minDate.getMonth() - 6);
   const minDateString = minDate.toISOString().split('T')[0];
 
-  // Set up real-time subscription
+  // Set up real-time subscription for forecast results
   useEffect(() => {
     const channel = supabase
       .channel('forecast-updates')
@@ -39,9 +42,10 @@ const CurrencyForecastViewer = () => {
           schema: 'public',
           table: 'Forecast_Results'
         },
-        () => {
-          // Refetch data when changes occur
-          if (selectedPair && startDate && endDate) {
+        (payload) => {
+          console.log('Real-time update received:', payload);
+          // If we're currently processing and new data comes in for our currency/date range
+          if (isProcessing && selectedPair && startDate && endDate) {
             fetchForecastData();
           }
         }
@@ -51,7 +55,61 @@ const CurrencyForecastViewer = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [selectedPair, startDate, endDate]);
+  }, [isProcessing, selectedPair, startDate, endDate]);
+
+  // Monitor UserInputs table for processing status
+  useEffect(() => {
+    if (!isProcessing) return;
+
+    const checkProcessingStatus = async () => {
+      try {
+        // Check if our request has been processed
+        const { data, error } = await supabase
+          .from('UserInputs')
+          .select('*')
+          .eq('currency', selectedPair)
+          .eq('startdate', startDate)
+          .eq('enddate', endDate)
+          .eq('processed', true)
+          .order('id', { ascending: false })
+          .limit(1);
+
+        if (error) {
+          console.error('Error checking processing status:', error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          console.log('Processing completed, fetching results...');
+          setIsProcessing(false);
+          await fetchForecastData();
+        }
+      } catch (error) {
+        console.error('Error in checkProcessingStatus:', error);
+      }
+    };
+
+    // Check every 3 seconds
+    const interval = setInterval(checkProcessingStatus, 3000);
+
+    // Cleanup interval after 2 minutes to prevent infinite polling
+    const timeout = setTimeout(() => {
+      clearInterval(interval);
+      if (isProcessing) {
+        setIsProcessing(false);
+        toast({
+          title: "Processing Timeout",
+          description: "The prediction is taking longer than expected. Please try again later.",
+          variant: "destructive",
+        });
+      }
+    }, 120000); // 2 minutes
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [isProcessing, selectedPair, startDate, endDate]);
 
   const validateForm = () => {
     if (!selectedPair) {
@@ -102,10 +160,10 @@ const CurrencyForecastViewer = () => {
 
       setForecastData(data || []);
       
-      if (!data || data.length === 0) {
+      if (data && data.length > 0) {
         toast({
-          title: "No Data Found",
-          description: "No forecast data available for the selected criteria.",
+          title: "Prediction Complete",
+          description: `Found ${data.length} forecast results for ${selectedPair}.`,
         });
       }
     } catch (error) {
@@ -143,12 +201,16 @@ const CurrencyForecastViewer = () => {
       }
 
       toast({
-        title: "Request Submitted",
-        description: "Your forecast request has been submitted successfully.",
+        title: "Prediction Started",
+        description: "Your forecast request has been submitted. Processing will begin shortly.",
       });
 
-      // Fetch existing forecast data
-      await fetchForecastData();
+      // Start processing state
+      setIsProcessing(true);
+      
+      // Clear any existing forecast data
+      setForecastData([]);
+
     } catch (error) {
       console.error('Error submitting forecast request:', error);
       toast({
@@ -180,10 +242,30 @@ const CurrencyForecastViewer = () => {
             minDateString={minDateString}
           />
           
-          <ForecastChart data={forecastData} />
+          {isProcessing ? (
+            <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0">
+              <CardContent className="p-8 text-center">
+                <Loader className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+                <h3 className="text-lg font-semibold mb-2">Processing Prediction</h3>
+                <p className="text-gray-600 mb-4">
+                  Your forecast is being generated. This may take a few moments...
+                </p>
+                <div className="bg-blue-50 rounded-lg p-3">
+                  <p className="text-sm text-blue-700">
+                    Currency: <span className="font-semibold">{selectedPair}</span>
+                  </p>
+                  <p className="text-sm text-blue-700">
+                    Period: {startDate} to {endDate}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <ForecastChart data={forecastData} />
+          )}
         </div>
 
-        <ForecastTable data={forecastData} />
+        {!isProcessing && <ForecastTable data={forecastData} />}
       </div>
 
       <BottomNavigation />
