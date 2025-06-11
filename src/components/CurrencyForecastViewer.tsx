@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -127,7 +126,7 @@ const CurrencyForecastViewer = () => {
         .from('Forecast_Results')
         .select('*')
         .order('date', { ascending: true })
-        .limit(100); // Limit to most recent 100 records
+        .limit(10); // Limit to 10 latest records
 
       if (error) {
         throw error;
