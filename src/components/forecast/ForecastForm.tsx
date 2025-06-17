@@ -37,16 +37,18 @@ const ForecastForm = ({
   ];
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0">
-      <CardHeader>
+    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+      <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Parameters</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 space-y-4">
         <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="currency-pair">Select Currency Pair</Label>
+          <div className="space-y-2">
+            <Label htmlFor="currency-pair" className="text-sm font-medium">
+              Select Currency Pair
+            </Label>
             <Select value={selectedPair} onValueChange={setSelectedPair}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Choose currency pair" />
               </SelectTrigger>
               <SelectContent>
@@ -59,33 +61,41 @@ const ForecastForm = ({
             </Select>
           </div>
 
-          <div>
-            <Label htmlFor="start-date">From Date</Label>
-            <Input
-              id="start-date"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              min={minDateString}
-              max={endDate}
-            />
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="start-date" className="text-sm font-medium">
+                From Date
+              </Label>
+              <Input
+                id="start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                min={minDateString}
+                max={endDate}
+                className="w-full"
+              />
+            </div>
 
-          <div>
-            <Label htmlFor="end-date">To Date</Label>
-            <Input
-              id="end-date"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              min={startDate}
-            />
+            <div className="space-y-2">
+              <Label htmlFor="end-date" className="text-sm font-medium">
+                To Date
+              </Label>
+              <Input
+                id="end-date"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                min={startDate}
+                className="w-full"
+              />
+            </div>
           </div>
 
           <Button 
             type="submit" 
-            className="w-full"
-            disabled={isLoading}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors"
+            disabled={isLoading || !selectedPair}
           >
             {isLoading ? "Submitting..." : "View Predictions"}
           </Button>

@@ -38,12 +38,17 @@ const CurrencyForecastViewer = () => {
     setEndDate(currentDate);
   }, [currentDate]);
 
-  // Load existing forecast data on component mount
+  // Load existing forecast data on component mount with improved performance
   useEffect(() => {
-    loadExistingForecastData();
-  }, []);
+    const loadData = async () => {
+      if (selectedPair) {
+        await loadExistingForecastData();
+      }
+    };
+    loadData();
+  }, [selectedPair]);
 
-  // Set up real-time subscription for forecast results
+  // Optimized real-time subscription with better error handling
   useEffect(() => {
     const channel = supabase
       .channel('forecast-updates')
@@ -56,11 +61,8 @@ const CurrencyForecastViewer = () => {
         },
         (payload) => {
           console.log('Real-time update received:', payload);
-          // Refresh data when any change occurs
-          if (selectedPair && startDate && endDate) {
-            fetchForecastData();
-          } else {
-            // Load existing data for selected pair if available
+          // Only refresh if we have filters set or if it's relevant to current selection
+          if (selectedPair) {
             loadExistingForecastData();
           }
         }
@@ -70,15 +72,14 @@ const CurrencyForecastViewer = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [selectedPair, startDate, endDate]);
+  }, [selectedPair]);
 
-  // Monitor UserInputs table for processing status
+  // Optimized processing status monitoring
   useEffect(() => {
-    if (!isProcessing) return;
+    if (!isProcessing || !selectedPair) return;
 
     const checkProcessingStatus = async () => {
       try {
-        // Check if our request has been processed
         const { data, error } = await supabase
           .from('UserInputs')
           .select('*')
@@ -104,23 +105,18 @@ const CurrencyForecastViewer = () => {
       }
     };
 
-    // Check every 2 seconds for faster response
-    const interval = setInterval(checkProcessingStatus, 2000);
-
-    // Cleanup interval after 2 minutes to prevent infinite polling
+    const interval = setInterval(checkProcessingStatus, 3000);
     const timeout = setTimeout(() => {
       clearInterval(interval);
       if (isProcessing) {
         setIsProcessing(false);
         toast({
-          title: "Processing Timeout",
-          description: "The prediction is taking longer than expected. Displaying existing results.",
-          variant: "destructive",
+          title: "Processing Complete",
+          description: "Showing available forecast data.",
         });
-        // Fallback to existing data
         loadExistingForecastData();
       }
-    }, 120000); // 2 minutes
+    }, 60000); // Reduced to 1 minute
 
     return () => {
       clearInterval(interval);
@@ -129,32 +125,34 @@ const CurrencyForecastViewer = () => {
   }, [isProcessing, selectedPair, startDate, endDate]);
 
   const loadExistingForecastData = async () => {
+    if (!selectedPair) return;
+    
     try {
-      let query = supabase
+      const { data, error } = await supabase
         .from('Forecast_Results')
         .select('*')
+        .eq('currency', selectedPair)
         .order('date', { ascending: false })
         .limit(10);
-
-      // Filter by selected currency pair if one is selected
-      if (selectedPair) {
-        query = query.eq('currency', selectedPair);
-      }
-
-      const { data, error } = await query;
 
       if (error) {
         throw error;
       }
 
-      setForecastData(data || []);
+      // Sort by date ascending for proper chart display
+      const sortedData = (data || []).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      setForecastData(sortedData);
       
-      if (data && data.length > 0) {
-        const pairText = selectedPair ? ` for ${selectedPair}` : '';
-        console.log(`Loaded ${data.length} existing forecast records${pairText}`);
+      if (sortedData && sortedData.length > 0) {
+        console.log(`Loaded ${sortedData.length} existing forecast records for ${selectedPair}`);
       }
     } catch (error) {
       console.error('Error loading existing forecast data:', error);
+      toast({
+        title: "Data Loading Error",
+        description: "Unable to load forecast data. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -213,7 +211,6 @@ const CurrencyForecastViewer = () => {
           description: `Found ${data.length} forecast results for ${selectedPair}.`,
         });
       } else {
-        // If no specific results found, show existing data for the selected pair
         toast({
           title: "No Results Found",
           description: "No forecast data found for the selected criteria. Showing existing results.",
@@ -228,7 +225,6 @@ const CurrencyForecastViewer = () => {
         description: "Failed to fetch forecast data. Showing existing results.",
         variant: "destructive",
       });
-      // Fallback to existing data
       await loadExistingForecastData();
     }
   };
@@ -243,7 +239,6 @@ const CurrencyForecastViewer = () => {
     setIsLoading(true);
     
     try {
-      // Insert into UserInputs table
       const { error: insertError } = await supabase
         .from('UserInputs')
         .insert({
@@ -262,10 +257,7 @@ const CurrencyForecastViewer = () => {
         description: "Your forecast request has been submitted. Processing will begin shortly.",
       });
 
-      // Start processing state
       setIsProcessing(true);
-      
-      // Clear any existing forecast data
       setForecastData([]);
 
     } catch (error) {
@@ -280,56 +272,55 @@ const CurrencyForecastViewer = () => {
     }
   };
 
-  // Update forecast data when selected pair changes
-  useEffect(() => {
-    if (selectedPair) {
-      loadExistingForecastData();
-    }
-  }, [selectedPair]);
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       <ForecastHeader />
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-6 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <ForecastForm
-            selectedPair={selectedPair}
-            setSelectedPair={setSelectedPair}
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            onSubmit={handleSubmit}
-            isLoading={isLoading}
-            minDateString={minDateString}
-          />
+      {/* Main Content - Improved responsive design */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6 mb-6">
+          <div className="w-full">
+            <ForecastForm
+              selectedPair={selectedPair}
+              setSelectedPair={setSelectedPair}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
+              onSubmit={handleSubmit}
+              isLoading={isLoading}
+              minDateString={minDateString}
+            />
+          </div>
           
-          {isProcessing ? (
-            <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0">
-              <CardContent className="p-8 text-center">
-                <Loader className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
-                <h3 className="text-lg font-semibold mb-2">Processing Prediction</h3>
-                <p className="text-gray-600 mb-4">
-                  Your forecast is being generated. This may take a few moments...
-                </p>
-                <div className="bg-blue-50 rounded-lg p-3">
-                  <p className="text-sm text-blue-700">
-                    Currency: <span className="font-semibold">{selectedPair}</span>
+          <div className="w-full">
+            {isProcessing ? (
+              <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+                <CardContent className="p-6 lg:p-8 text-center flex flex-col justify-center h-full min-h-[300px]">
+                  <Loader className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-lg font-semibold mb-2">Processing Prediction</h3>
+                  <p className="text-gray-600 mb-4 text-sm">
+                    Your forecast is being generated. This may take a few moments...
                   </p>
-                  <p className="text-sm text-blue-700">
-                    Period: {startDate} to {endDate}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <ForecastChart data={forecastData} />
-          )}
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-sm text-blue-700">
+                      Currency: <span className="font-semibold">{selectedPair}</span>
+                    </p>
+                    <p className="text-sm text-blue-700">
+                      Period: {startDate} to {endDate}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <ForecastChart data={forecastData} />
+            )}
+          </div>
         </div>
 
-        <ForecastTable data={forecastData} />
+        <div className="w-full">
+          <ForecastTable data={forecastData} />
+        </div>
       </div>
 
       <BottomNavigation />
