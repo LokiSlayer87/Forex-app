@@ -16,43 +16,43 @@ interface FAQ {
 
 const faqs: FAQ[] = [
   {
-    question: "Comment puis-je ajouter un nouveau paiement de frais de scolarité ?",
-    answer: "Rendez-vous dans la section 'Planificateur de frais de scolarité', cliquez sur 'Ajouter un paiement' et remplissez les détails requis.",
+    question: "How can I add a new tuition payment?",
+    answer: "Go to the 'Tuition Scheduler' section, click 'Add Payment' and fill in the required details.",
     category: "Payments"
   },
   {
-    question: "Pourquoi mes prévisions de taux de change ne se mettent-elles pas à jour ?",
-    answer: "Vérifiez votre connexion internet et assurez-vous d'avoir autorisé les notifications. Les prévisions se mettent à jour toutes les heures.",
+    question: "Why are my exchange rate forecasts not updating?",
+    answer: "Check your internet connection and make sure you have enabled notifications. Forecasts update every hour.",
     category: "Forecasts"
   },
   {
-    question: "Comment puis-je modifier mon profil utilisateur ?",
-    answer: "Allez dans 'Paramètres' > 'Profil' pour modifier vos informations personnelles et préférences.",
+    question: "How can I edit my user profile?",
+    answer: "Go to 'Settings' > 'Profile' to modify your personal information and preferences.",
     category: "Account"
   },
   {
-    question: "Comment activer l'authentification à deux facteurs ?",
-    answer: "Dans 'Paramètres' > 'Sécurité', activez l'option 2FA et suivez les instructions pour configurer votre application d'authentification.",
+    question: "How do I enable two-factor authentication?",
+    answer: "In 'Settings' > 'Security', enable the 2FA option and follow the instructions to set up your authentication app.",
     category: "Security"
   }
 ];
 
 const troubleshootingGuides = [
   {
-    title: "Problèmes de connexion",
+    title: "Connection Issues",
     steps: [
-      "Vérifiez votre connexion internet",
-      "Videz le cache de votre navigateur",
-      "Redémarrez l'application",
-      "Contactez le support si le problème persiste"
+      "Check your internet connection",
+      "Clear your browser cache",
+      "Restart the application",
+      "Contact support if the problem persists"
     ]
   },
   {
-    title: "Notifications non reçues",
+    title: "Notifications Not Received",
     steps: [
-      "Vérifiez les paramètres de notification de votre appareil",
-      "Assurez-vous que l'application a les permissions nécessaires",
-      "Vérifiez vos paramètres de notification dans l'app"
+      "Check your device notification settings",
+      "Make sure the app has necessary permissions",
+      "Check your notification settings in the app"
     ]
   }
 ];
@@ -81,7 +81,7 @@ const HelpCenterPage = () => {
     console.log('Contact form submitted:', contactForm);
     // Reset form
     setContactForm({ name: '', email: '', subject: '', message: '' });
-    alert('Votre message a été envoyé avec succès !');
+    alert('Your message has been sent successfully!');
   };
 
   return (
@@ -90,10 +90,10 @@ const HelpCenterPage = () => {
       <div className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            🆘 Centre d'Aide
+            🆘 Help Center
           </h1>
           <p className="text-gray-600">
-            Trouvez des réponses à vos questions et obtenez de l'aide
+            Find answers to your questions and get help
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ const HelpCenterPage = () => {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               type="text"
-              placeholder="Rechercher dans l'aide..."
+              placeholder="Search help articles..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 bg-white/70 border-gray-200"
@@ -134,24 +134,24 @@ const HelpCenterPage = () => {
           <Card className="bg-white/70 backdrop-blur-sm border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
             <CardContent className="p-4 text-center">
               <MessageCircle className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-              <h3 className="font-semibold">Chat en Direct</h3>
-              <p className="text-sm text-gray-600">Parlez à un agent</p>
+              <h3 className="font-semibold">Live Chat</h3>
+              <p className="text-sm text-gray-600">Talk to an agent</p>
             </CardContent>
           </Card>
           
           <Card className="bg-white/70 backdrop-blur-sm border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
             <CardContent className="p-4 text-center">
               <AlertTriangle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-              <h3 className="font-semibold">Signaler un Problème</h3>
-              <p className="text-sm text-gray-600">Rapporter un bug</p>
+              <h3 className="font-semibold">Report an Issue</h3>
+              <p className="text-sm text-gray-600">Report a bug</p>
             </CardContent>
           </Card>
           
           <Card className="bg-white/70 backdrop-blur-sm border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
             <CardContent className="p-4 text-center">
               <Search className="h-8 w-8 text-green-600 mx-auto mb-2" />
-              <h3 className="font-semibold">Articles d'Aide</h3>
-              <p className="text-sm text-gray-600">Parcourir la base de connaissances</p>
+              <h3 className="font-semibold">Help Articles</h3>
+              <p className="text-sm text-gray-600">Browse knowledge base</p>
             </CardContent>
           </Card>
         </div>
@@ -159,7 +159,7 @@ const HelpCenterPage = () => {
         {/* FAQs */}
         <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-8">
           <CardHeader>
-            <CardTitle>Questions Fréquemment Posées</CardTitle>
+            <CardTitle>Frequently Asked Questions</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -181,7 +181,7 @@ const HelpCenterPage = () => {
         {/* Troubleshooting Guides */}
         <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-8">
           <CardHeader>
-            <CardTitle>Guides de Dépannage</CardTitle>
+            <CardTitle>Troubleshooting Guides</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
@@ -202,13 +202,13 @@ const HelpCenterPage = () => {
         {/* Contact Form */}
         <Card className="bg-white/70 backdrop-blur-sm border-gray-200">
           <CardHeader>
-            <CardTitle>Contactez le Support</CardTitle>
+            <CardTitle>Contact Support</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Nom</label>
+                  <label className="block text-sm font-medium mb-1">Name</label>
                   <Input
                     value={contactForm.name}
                     onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
@@ -226,7 +226,7 @@ const HelpCenterPage = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Sujet</label>
+                <label className="block text-sm font-medium mb-1">Subject</label>
                 <Input
                   value={contactForm.subject}
                   onChange={(e) => setContactForm({...contactForm, subject: e.target.value})}
@@ -244,7 +244,7 @@ const HelpCenterPage = () => {
                 />
               </div>
               <Button type="submit" className="w-full">
-                Envoyer le Message
+                Send Message
               </Button>
             </form>
           </CardContent>
