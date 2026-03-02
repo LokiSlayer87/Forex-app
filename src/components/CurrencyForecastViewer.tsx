@@ -80,7 +80,7 @@ const CurrencyForecastViewer = () => {
 
     const checkProcessingStatus = async () => {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await (supabase as any)
           .from('UserInputs')
           .select('*')
           .eq('currency', selectedPair)
@@ -128,7 +128,7 @@ const CurrencyForecastViewer = () => {
     if (!selectedPair) return;
     
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('Forecast_Results')
         .select('*')
         .eq('currency', selectedPair)
@@ -191,7 +191,7 @@ const CurrencyForecastViewer = () => {
     if (!selectedPair || !startDate || !endDate) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('Forecast_Results')
         .select('*')
         .eq('currency', selectedPair)
@@ -239,7 +239,7 @@ const CurrencyForecastViewer = () => {
     setIsLoading(true);
     
     try {
-      const { error: insertError } = await supabase
+      const { error: insertError } = await (supabase as any)
         .from('UserInputs')
         .insert({
           currency: selectedPair,
