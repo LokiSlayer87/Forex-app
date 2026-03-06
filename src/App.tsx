@@ -106,6 +106,7 @@ const AppContent = () => {
         {/* Catch-all route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      {showBottomNav && <SharedBottomNav />}
     </>
   );
 };
