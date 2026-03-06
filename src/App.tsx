@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import AppNavigation from "@/components/navigation/AppNavigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SharedBottomNav from "@/components/navigation/SharedBottomNav";
 import { useAuth } from "@/hooks/useAuth";
 
 // Pages
