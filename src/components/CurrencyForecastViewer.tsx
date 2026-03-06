@@ -323,7 +323,7 @@ const CurrencyForecastViewer = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      
     </div>
   );
 };
