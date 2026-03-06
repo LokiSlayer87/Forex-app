@@ -200,12 +200,6 @@ const BlogPage = () => {
           </CardContent>
         </Card>
       </div>
-
-              <span className="text-xs text-gray-600">Banks</span>
-            </Link>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
