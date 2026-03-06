@@ -51,6 +51,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
     { to: '/blog', label: 'Blog', icon: BookOpen },
     { to: '/glossary', label: 'Glossary', icon: BookOpen },
     { to: '/help', label: 'Help', icon: HelpCircle },
+    { to: '/bank-comparison', label: 'Banks', icon: Building2 },
   ];
 
   const authenticatedLinks = [
@@ -58,7 +59,6 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/tuition-scheduler', label: 'Scheduler', icon: Calendar },
     { to: '/currency-forecast', label: 'Forecast', icon: LineChart },
-    { to: '/bank-comparison', label: 'Banks', icon: Building2 },
     { to: '/profile', label: 'Profile', icon: User },
   ];
 
