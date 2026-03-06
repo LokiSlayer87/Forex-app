@@ -38,6 +38,7 @@ const AppContent = () => {
   const hideNavRoutes = ['/splash', '/welcome', '/onboarding', '/login', '/signup', '/'];
   const currentPath = window.location.pathname;
   const showNavigation = !hideNavRoutes.includes(currentPath);
+  const showBottomNav = showNavigation && isAuthenticated;
 
   return (
     <>
