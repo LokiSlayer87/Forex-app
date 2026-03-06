@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import AppNavigation from "@/components/navigation/AppNavigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SharedBottomNav from "@/components/navigation/SharedBottomNav";
 import { useAuth } from "@/hooks/useAuth";
 
 // Pages
@@ -37,6 +38,7 @@ const AppContent = () => {
   const hideNavRoutes = ['/splash', '/welcome', '/onboarding', '/login', '/signup', '/'];
   const currentPath = window.location.pathname;
   const showNavigation = !hideNavRoutes.includes(currentPath);
+  const showBottomNav = showNavigation && isAuthenticated;
 
   return (
     <>
@@ -104,6 +106,7 @@ const AppContent = () => {
         {/* Catch-all route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      {showBottomNav && <SharedBottomNav />}
     </>
   );
 };

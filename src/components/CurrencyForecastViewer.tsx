@@ -6,7 +6,7 @@ import ForecastHeader from "./forecast/ForecastHeader";
 import ForecastForm from "./forecast/ForecastForm";
 import ForecastChart from "./forecast/ForecastChart";
 import ForecastTable from "./forecast/ForecastTable";
-import BottomNavigation from "./forecast/BottomNavigation";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader } from "lucide-react";
 
@@ -323,7 +323,7 @@ const CurrencyForecastViewer = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      
     </div>
   );
 };

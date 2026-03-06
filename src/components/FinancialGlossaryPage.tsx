@@ -160,31 +160,6 @@ const FinancialGlossaryPage = () => {
         )}
       </div>
 
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200 px-4 py-2">
-        <div className="flex justify-around items-center max-w-md mx-auto">
-          <Link to="/home" className="flex flex-col items-center gap-1 p-2 text-gray-600 hover:text-blue-600 transition-colors">
-            <Home className="h-5 w-5" />
-            <span className="text-xs">Home</span>
-          </Link>
-          <Link to="/dashboard" className="flex flex-col items-center gap-1 p-2 text-gray-600 hover:text-blue-600 transition-colors">
-            <TrendingUp className="h-5 w-5" />
-            <span className="text-xs">Forecast</span>
-          </Link>
-          <Link to="/dashboard" className="flex flex-col items-center gap-1 p-2 text-gray-600 hover:text-blue-600 transition-colors">
-            <History className="h-5 w-5" />
-            <span className="text-xs">History</span>
-          </Link>
-          <Link to="/tuition-scheduler" className="flex flex-col items-center gap-1 p-2 text-gray-600 hover:text-blue-600 transition-colors">
-            <Calendar className="h-5 w-5" />
-            <span className="text-xs">Scheduler</span>
-          </Link>
-          <Link to="/dashboard" className="flex flex-col items-center gap-1 p-2 text-gray-600 hover:text-blue-600 transition-colors">
-            <Settings className="h-5 w-5" />
-            <span className="text-xs">Settings</span>
-          </Link>
-        </div>
-      </div>
     </div>
   );
 };
