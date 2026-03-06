@@ -20,6 +20,7 @@ import Dashboard from "./pages/Dashboard";
 import TuitionScheduler from "./pages/TuitionScheduler";
 import BankComparison from "./pages/BankComparison";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import FinancialGlossary from "./pages/FinancialGlossary";
 import Help from "./pages/Help";
