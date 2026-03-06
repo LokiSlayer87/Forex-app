@@ -172,10 +172,12 @@ const BlogPage = () => {
                   </div>
                   <span>{post.readTime}</span>
                 </div>
-                <Button variant="outline" size="sm" className="w-full group">
-                  Read More
-                  <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                </Button>
+                <Link to={`/blog/${post.id}`}>
+                  <Button variant="outline" size="sm" className="w-full group">
+                    Read More
+                    <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           ))}

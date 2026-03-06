@@ -65,6 +65,7 @@ const AppContent = () => {
         
         {/* Public resources - accessible to all */}
         <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:id" element={<BlogPost />} />
         <Route path="/glossary" element={<FinancialGlossary />} />
         <Route path="/help" element={<Help />} />
         
