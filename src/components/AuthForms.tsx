@@ -40,6 +40,13 @@ const AuthForms = ({ type }: AuthFormsProps) => {
     }
   };
 
+  const handleAdminOverride = async () => {
+    try {
+      await login('admin@test.com', 'password');
+    } catch (err) {
+      console.error('Admin override failed:', err);
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
@@ -49,8 +56,8 @@ const AuthForms = ({ type }: AuthFormsProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white/80 backdrop-blur-sm shadow-xl">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-accent to-secondary flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-card/80 backdrop-blur-sm shadow-xl">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center space-x-2 mb-4">
             <img 
@@ -58,7 +65,7 @@ const AuthForms = ({ type }: AuthFormsProps) => {
               alt="ForEX Logo" 
               className="h-8 w-8"
             />
-            <span className="text-xl font-bold text-gray-900">ForEX</span>
+            <span className="text-xl font-bold text-foreground">ForEX</span>
           </div>
           <CardTitle className="text-2xl">
             {type === 'login' ? 'Welcome Back' : 'Create Account'}
@@ -123,27 +130,39 @@ const AuthForms = ({ type }: AuthFormsProps) => {
             )}
 
             {error && (
-              <div className="text-red-600 text-sm text-center">
+              <div className="text-destructive text-sm text-center">
                 {error}
               </div>
             )}
 
             <Button 
               type="submit" 
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full"
               disabled={isLoading}
             >
               {isLoading ? 'Please wait...' : (type === 'login' ? 'Sign In' : 'Create Account')}
             </Button>
           </form>
 
+          {type === 'login' && (
+            <div className="mt-4">
+              <Button 
+                onClick={handleAdminOverride}
+                variant="outline"
+                className="w-full border-destructive/40 text-destructive hover:bg-destructive/10"
+                disabled={isLoading}
+              >
+                🔧 Admin Override (Prototype)
+              </Button>
+            </div>
+          )}
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               {type === 'login' ? "Don't have an account? " : "Already have an account? "}
               <Link 
                 to={type === 'login' ? '/signup' : '/login'}
-                className="text-blue-600 hover:text-blue-700 font-medium"
+                className="text-primary hover:text-primary/80 font-medium"
               >
                 {type === 'login' ? 'Sign up' : 'Sign in'}
               </Link>
@@ -153,7 +172,7 @@ const AuthForms = ({ type }: AuthFormsProps) => {
           <div className="mt-4 text-center">
             <Link 
               to="/home"
-              className="text-sm text-gray-500 hover:text-gray-700"
+              className="text-sm text-muted-foreground hover:text-foreground"
             >
               ← Back to Home
             </Link>
