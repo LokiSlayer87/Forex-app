@@ -35,9 +35,13 @@ const ExchangeRateMonitor = () => {
   const fetchRates = useCallback(async (showRefreshState = false) => {
     if (showRefreshState) setRefreshing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('get-forex-rates');
+      const response = await fetch(CLOUD_FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
 
-      if (error) throw error;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
 
       const mapped: ExchangeRate[] = data.rates.map((r: { currency: string; rate: number; change: number }) => ({
         ...r,
