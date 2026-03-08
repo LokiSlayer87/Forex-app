@@ -112,7 +112,7 @@ const TuitionPaymentScheduler = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-36">
-      <div className="max-w-md mx-auto space-y-6">
+      <div className="max-w-md md:max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2 pt-6">
           <h1 className="text-2xl font-bold text-gray-900">Tuition Payment Scheduler</h1>

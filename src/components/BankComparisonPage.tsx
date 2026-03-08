@@ -281,8 +281,8 @@ const BankComparisonPage = () => {
               <CardTitle className="text-lg">Bank Comparison</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+                <table className="w-full min-w-[500px]">
                   <thead>
                     <tr className="border-b">
                       <th className="text-left p-3 font-medium">Features</th>

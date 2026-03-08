@@ -205,7 +205,7 @@ const ExchangeRateMonitor = () => {
         </Card>
 
         {/* Info Cards */}
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="bg-white/60 backdrop-blur-sm shadow-md border-0">
             <CardContent className="p-4 text-center space-y-2">
               <div className="text-2xl">📈</div>
