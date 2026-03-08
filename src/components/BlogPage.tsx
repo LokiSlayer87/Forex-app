@@ -22,7 +22,7 @@ const BlogPage = () => {
       readTime: "8 min read",
       date: "Dec 15, 2024",
       author: "Marie Dubois",
-      image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d"
+      image: visaGuideImg
     },
     {
       id: 2,
@@ -32,7 +32,7 @@ const BlogPage = () => {
       readTime: "6 min read",
       date: "Dec 12, 2024",
       author: "Thomas Martin",
-      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158"
+      image: studentHousingImg
     },
     {
       id: 3,
@@ -42,7 +42,7 @@ const BlogPage = () => {
       readTime: "5 min read",
       date: "Dec 10, 2024",
       author: "Sophie Leroy",
-      image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6"
+      image: bankingFranceImg
     },
     {
       id: 4,
@@ -52,7 +52,7 @@ const BlogPage = () => {
       readTime: "7 min read",
       date: "Dec 8, 2024",
       author: "Dr. Jean Pierre",
-      image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
+      image: healthcareFranceImg
     },
     {
       id: 5,
@@ -62,7 +62,7 @@ const BlogPage = () => {
       readTime: "6 min read",
       date: "Dec 5, 2024",
       author: "Claire Moreau",
-      image: "https://images.unsplash.com/photo-1518770660439-4636190af475"
+      image: partTimeJobsImg
     },
     {
       id: 6,
@@ -72,7 +72,7 @@ const BlogPage = () => {
       readTime: "5 min read",
       date: "Dec 3, 2024",
       author: "Pierre Dubois",
-      image: "https://images.unsplash.com/photo-1470813740244-df37b8c1edcb"
+      image: frenchLanguageImg
     }
   ];
 
