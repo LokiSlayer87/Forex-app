@@ -166,10 +166,11 @@ const ExchangeRateMonitor = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-center">
+                    <div className="flex flex-col items-center gap-1">
                       <Badge className={`${getChangeColor(rate.change)} px-3 py-1`}>
                         {rate.change > 0 ? "+" : ""}{rate.change.toFixed(2)}%
                       </Badge>
+                      <span className="text-xs text-gray-500">vs previous day</span>
                     </div>
 
                     <div className="bg-gray-50 rounded-lg p-3 space-y-2">
