@@ -153,6 +153,7 @@ const BlogPage = () => {
                 </div>
               </CardContent>
             </Card>
+          ))}
         </div>
 
         {/* Newsletter Signup */}
