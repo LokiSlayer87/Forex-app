@@ -31,7 +31,7 @@ const Home = () => {
   const now = new Date();
 
   const nextPayment = upcomingPayments
-    .filter((p) => p.status !== "paid")
+    .filter((p) => p.status !== ("paid" as string))
     .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())[0];
 
   const daysUntilDue = nextPayment ? differenceInDays(nextPayment.dueDate, now) : null;
