@@ -42,7 +42,7 @@ const ForecastTable = ({ data }: ForecastTableProps) => {
           <div className="overflow-x-auto">
             <div className="max-h-96 overflow-y-auto">
               <Table>
-                <TableHeader className="sticky top-0 bg-white/90 backdrop-blur-sm">
+                <TableHeader className="sticky top-0 bg-card/90 backdrop-blur-sm">
                   <TableRow>
                     <TableHead className="text-left font-semibold">📅 Date</TableHead>
                     <TableHead className="text-left font-semibold">💱 Currency Pair</TableHead>
