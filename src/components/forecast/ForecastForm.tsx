@@ -37,7 +37,7 @@ const ForecastForm = ({
   ];
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+    <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Parameters</CardTitle>
       </CardHeader>
