@@ -153,39 +153,6 @@ const BlogPage = () => {
                 </div>
               </CardContent>
             </Card>
-          ))}
-            <Card key={post.id} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 overflow-hidden hover:shadow-xl transition-shadow flex flex-col">
-              <div className="aspect-video overflow-hidden">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <CardContent className="p-4 space-y-3 flex flex-col flex-1">
-                <Badge variant="outline" className="text-xs w-fit">
-                  {post.category}
-                </Badge>
-                <h3 className="font-bold text-gray-900 line-clamp-2 min-h-[2.5rem]">{post.title}</h3>
-                <p className="text-gray-600 text-sm line-clamp-2 min-h-[2.5rem]">{post.excerpt}</p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <div className="flex items-center gap-1">
-                    <User className="h-3 w-3" />
-                    {post.author}
-                  </div>
-                  <span>{post.readTime}</span>
-                </div>
-                <div className="mt-auto pt-1">
-                  <Link to={`/blog/${post.id}`}>
-                    <Button variant="outline" size="sm" className="w-full group">
-                      Read More
-                      <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
 
         {/* Newsletter Signup */}
