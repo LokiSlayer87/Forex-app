@@ -40,14 +40,6 @@ const AuthForms = ({ type }: AuthFormsProps) => {
     }
   };
 
-  const handleAdminOverride = async () => {
-    try {
-      // Admin override - bypass authentication for prototyping
-      await login('admin@test.com', 'password');
-    } catch (err) {
-      console.error('Admin override failed:', err);
-    }
-  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
