@@ -98,8 +98,8 @@ const ExchangeRateMonitor = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 px-3 sm:px-4 py-4 pb-24">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
         <div className="text-center space-y-4 pt-6">
           <h1 className="text-3xl font-bold text-gray-900">Live Exchange Rates</h1>
