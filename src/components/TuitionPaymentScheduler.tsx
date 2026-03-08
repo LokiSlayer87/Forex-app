@@ -65,6 +65,31 @@ const TuitionPaymentScheduler = () => {
   const totalAmount = payments.reduce((sum, p) => sum + p.amount, 0);
   const progressPercentage = totalAmount > 0 ? (totalPaid / totalAmount) * 100 : 0;
 
+  const handleSavePayment = () => {
+    if (!formData.university || !formData.installmentAmount || !formData.firstPaymentDate) return;
+
+    const newPayment: Payment = {
+      id: Date.now().toString(),
+      university: formData.university,
+      amount: parseFloat(formData.installmentAmount) || 0,
+      dueDate: formData.firstPaymentDate,
+      status: formData.firstPaymentDate < new Date() ? "overdue" : "pending",
+      currency: formData.currency,
+    };
+
+    setPayments([...payments, newPayment]);
+    setFormData({
+      university: "",
+      totalAmount: "",
+      paymentType: "",
+      installmentAmount: "",
+      firstPaymentDate: undefined,
+      frequency: "",
+      currency: "EUR",
+    });
+    setShowAddForm(false);
+  };
+
   const markAsPaid = (id: string) => {
     setPayments(payments.map(p => p.id === id ? { ...p, status: "paid" as const } : p));
   };
