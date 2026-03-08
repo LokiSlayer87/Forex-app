@@ -119,44 +119,41 @@ const BlogPage = () => {
           </CardContent>
         </Card>
 
-        {/* Featured Article */}
-        <Card className="bg-white/90 backdrop-blur-sm shadow-xl border-0 overflow-hidden">
-          <div className="md:flex">
-            <div className="md:w-1/2">
-              <img
-                src={blogPosts[0].image}
-                alt={blogPosts[0].title}
-                className="w-full h-48 md:h-full object-cover"
-              />
-            </div>
-            <div className="md:w-1/2 p-6 space-y-4">
-              <Badge className="bg-blue-100 text-blue-800">{blogPosts[0].category}</Badge>
-              <h2 className="text-2xl font-bold text-gray-900">{blogPosts[0].title}</h2>
-              <p className="text-gray-600">{blogPosts[0].excerpt}</p>
-              <div className="flex items-center gap-4 text-sm text-gray-500">
-                <div className="flex items-center gap-1">
-                  <User className="h-4 w-4" />
-                  {blogPosts[0].author}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {blogPosts[0].date}
-                </div>
-                <span>{blogPosts[0].readTime}</span>
-              </div>
-              <Link to={`/blog/${blogPosts[0].id}`}>
-                <Button className="group">
-                  Read Article
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </Card>
-
         {/* Blog Posts Grid */}
         <div className="grid md:grid-cols-2 gap-6">
-          {blogPosts.slice(1).map((post) => (
+          {blogPosts.map((post) => (
+            <Card key={post.id} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 overflow-hidden hover:shadow-xl transition-shadow flex flex-col">
+              <div className="aspect-video overflow-hidden">
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+              <CardContent className="p-4 space-y-3 flex flex-col flex-1">
+                <Badge variant="outline" className="text-xs w-fit">
+                  {post.category}
+                </Badge>
+                <h3 className="font-bold text-gray-900 line-clamp-2 min-h-[2.5rem]">{post.title}</h3>
+                <p className="text-gray-600 text-sm line-clamp-2 min-h-[2.5rem]">{post.excerpt}</p>
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <div className="flex items-center gap-1">
+                    <User className="h-3 w-3" />
+                    {post.author}
+                  </div>
+                  <span>{post.readTime}</span>
+                </div>
+                <div className="mt-auto pt-1">
+                  <Link to={`/blog/${post.id}`}>
+                    <Button variant="outline" size="sm" className="w-full group">
+                      Read More
+                      <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
             <Card key={post.id} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 overflow-hidden hover:shadow-xl transition-shadow flex flex-col">
               <div className="aspect-video overflow-hidden">
                 <img
