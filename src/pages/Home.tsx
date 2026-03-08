@@ -2,7 +2,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Calendar, Building2, BookOpen, LineChart, HelpCircle, BookText, Shield, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { TrendingUp, Calendar, Building2, BookOpen, LineChart, HelpCircle, BookText, Shield, ArrowRight, AlertCircle, Clock } from "lucide-react";
+import { differenceInDays, format } from "date-fns";
 
 const blogTopics = [
   { title: "How to Open a French Bank Account as a Student", tag: "Banking", color: "text-blue-600 bg-blue-50" },
@@ -11,15 +13,38 @@ const blogTopics = [
 ];
 
 const quickLinks = [
-  { to: "/dashboard", icon: TrendingUp, label: "Exchange Rates", desc: "Live ForEx monitoring", iconColor: "text-blue-600", bg: "bg-blue-50" },
-  { to: "/tuition-scheduler", icon: Calendar, label: "Payment Scheduler", desc: "Manage tuition payments", iconColor: "text-green-600", bg: "bg-green-50" },
-  { to: "/currency-forecast", icon: LineChart, label: "Currency Forecast", desc: "Predict exchange rates", iconColor: "text-indigo-600", bg: "bg-indigo-50" },
-  { to: "/bank-comparison", icon: Building2, label: "Compare Banks", desc: "Find best bank deals", iconColor: "text-purple-600", bg: "bg-purple-50" },
-  { to: "/glossary", icon: BookText, label: "Glossary", desc: "Financial terms explained", iconColor: "text-amber-600", bg: "bg-amber-50" },
-  { to: "/help", icon: HelpCircle, label: "Help Center", desc: "FAQs & support", iconColor: "text-rose-600", bg: "bg-rose-50" },
+  { to: "/dashboard", icon: TrendingUp, label: "Exchange Rates", iconColor: "text-blue-600", bg: "bg-blue-50" },
+  { to: "/tuition-scheduler", icon: Calendar, label: "Payments", iconColor: "text-green-600", bg: "bg-green-50" },
+  { to: "/currency-forecast", icon: LineChart, label: "Forecast", iconColor: "text-indigo-600", bg: "bg-indigo-50" },
+  { to: "/bank-comparison", icon: Building2, label: "Banks", iconColor: "text-purple-600", bg: "bg-purple-50" },
+  { to: "/glossary", icon: BookText, label: "Glossary", iconColor: "text-amber-600", bg: "bg-amber-50" },
+  { to: "/help", icon: HelpCircle, label: "Help", iconColor: "text-rose-600", bg: "bg-rose-50" },
+];
+
+// Upcoming payments (mirrors TuitionPaymentScheduler data)
+const upcomingPayments = [
+  { id: "1", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-01-15"), currency: "EUR", status: "overdue" as const },
+  { id: "2", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-04-15"), currency: "EUR", status: "pending" as const },
 ];
 
 const Home = () => {
+  const now = new Date();
+
+  const nextPayment = upcomingPayments
+    .filter((p) => p.status !== "paid")
+    .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())[0];
+
+  const daysUntilDue = nextPayment ? differenceInDays(nextPayment.dueDate, now) : null;
+
+  const getAlertStyle = () => {
+    if (!nextPayment) return { bg: "from-green-500 to-emerald-500", label: "All Caught Up" };
+    if (daysUntilDue !== null && daysUntilDue < 0) return { bg: "from-red-500 to-rose-600", label: "Overdue" };
+    if (daysUntilDue !== null && daysUntilDue <= 3) return { bg: "from-orange-500 to-amber-500", label: "Due Soon" };
+    return { bg: "from-blue-500 to-indigo-500", label: "Upcoming" };
+  };
+
+  const alertStyle = getAlertStyle();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       {/* Header */}
@@ -31,6 +56,47 @@ const Home = () => {
       </div>
 
       <div className="max-w-md mx-auto px-4 py-6 pb-24 space-y-8">
+        {/* Payment Alert Banner */}
+        {nextPayment && (
+          <section>
+            <Link to="/tuition-scheduler">
+              <Card className={`bg-gradient-to-r ${alertStyle.bg} text-white border-0 shadow-lg hover:shadow-xl transition-all`}>
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                      {daysUntilDue !== null && daysUntilDue < 0 ? (
+                        <AlertCircle className="h-5 w-5" />
+                      ) : (
+                        <Clock className="h-5 w-5" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold text-sm">Next Payment Due</h3>
+                        <Badge className="bg-white/20 text-white border-0 text-[10px] px-1.5 py-0">
+                          {alertStyle.label}
+                        </Badge>
+                      </div>
+                      <p className="text-sm font-bold">{nextPayment.currency} {nextPayment.amount.toLocaleString()}</p>
+                      <p className="text-xs opacity-90 mt-0.5">
+                        {nextPayment.university} · {format(nextPayment.dueDate, "MMM dd, yyyy")}
+                      </p>
+                      <p className="text-xs opacity-75 mt-1">
+                        {daysUntilDue !== null && daysUntilDue < 0
+                          ? `${Math.abs(daysUntilDue)} days overdue`
+                          : daysUntilDue === 0
+                          ? "Due today!"
+                          : `${daysUntilDue} days remaining`}
+                      </p>
+                    </div>
+                    <ArrowRight className="h-5 w-5 opacity-80 shrink-0 mt-1" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </section>
+        )}
+
         {/* Quick Actions */}
         <section>
           <h2 className="text-lg font-semibold text-foreground mb-3">Quick Actions</h2>
