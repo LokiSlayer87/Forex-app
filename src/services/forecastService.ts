@@ -6,8 +6,6 @@
  * of `fetchForecast()` below. No other files need to change.
  */
 
-import { supabase } from "@/integrations/supabase/client";
-
 export interface ForecastPoint {
   date: string;
   value: number;
@@ -27,6 +25,8 @@ export interface ForecastRequest {
   endDate: string;
 }
 
+const CLOUD_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/forecast-currency`;
+
 /**
  * Calls the forecast edge function and returns structured results.
  * Replace this function body to point at a different backend.
@@ -34,14 +34,21 @@ export interface ForecastRequest {
 export async function fetchForecast(
   request: ForecastRequest
 ): Promise<ForecastResult> {
-  const { data, error } = await supabase.functions.invoke("forecast-currency", {
-    body: request,
+  const response = await fetch(CLOUD_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify(request),
   });
 
-  if (error) {
-    throw new Error(error.message || "Failed to fetch forecast");
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || `Request failed with status ${response.status}`);
   }
 
+  const data = await response.json();
   if (data?.error) {
     throw new Error(data.error);
   }
