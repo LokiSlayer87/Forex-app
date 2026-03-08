@@ -26,12 +26,12 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
 
   if (data.length === 0) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+      <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Forecast Chart</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500 flex flex-col justify-center min-h-[250px]">
+          <div className="text-center py-8 text-muted-foreground flex flex-col justify-center min-h-[250px]">
             <p className="text-base mb-2">No data to display in chart.</p>
             <p className="text-sm">Submit a forecast request to see the chart.</p>
           </div>
