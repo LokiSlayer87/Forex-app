@@ -261,7 +261,7 @@ const TuitionPaymentScheduler = () => {
                 <Button onClick={() => setShowAddForm(false)} variant="outline" className="flex-1">
                   Cancel
                 </Button>
-                <Button className="flex-1">Save Payment</Button>
+                <Button className="flex-1" onClick={handleSavePayment}>Save Payment</Button>
               </div>
             </CardContent>
           </Card>
