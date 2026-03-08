@@ -5,14 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, Edit2, Save, X, Trash2, Home, TrendingUp, History, Calendar, Settings } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Camera, Edit2, Save, X, Trash2 } from 'lucide-react';
 
 const ProfilePage = () => {
-  const [isEditing, setIsEditing] = useState({
-    personal: false,
-    password: false
-  });
+  const [isEditing, setIsEditing] = useState({ personal: false, password: false });
   
   const [profile, setProfile] = useState({
     name: 'John Doe',
@@ -21,15 +17,10 @@ const ProfilePage = () => {
     avatar: '/placeholder.svg'
   });
 
-  const [passwords, setPasswords] = useState({
-    current: '',
-    new: '',
-    confirm: ''
-  });
+  const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
 
   const handleSavePersonal = () => {
     setIsEditing({...isEditing, personal: false});
-    // Here you would typically save to a backend
     console.log('Profile updated:', profile);
   };
 
@@ -40,7 +31,6 @@ const ProfilePage = () => {
     }
     setIsEditing({...isEditing, password: false});
     setPasswords({ current: '', new: '', confirm: '' });
-    // Here you would typically update password via backend
     console.log('Password updated');
     alert('Password updated successfully');
   };
@@ -54,22 +44,18 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-accent to-secondary">
       {/* Header */}
-      <div className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-10">
+      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            👤 My Profile
-          </h1>
-          <p className="text-gray-600">
-            Manage your personal information and account settings
-          </p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">👤 My Profile</h1>
+          <p className="text-muted-foreground">Manage your personal information and account settings</p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-        {/* Profile Photo Section */}
-        <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-6">
+        {/* Profile Photo */}
+        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
           <CardContent className="p-6">
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
@@ -89,41 +75,27 @@ const ProfilePage = () => {
               </div>
               <div className="text-center">
                 <h2 className="text-xl font-semibold">{profile.name}</h2>
-                <p className="text-gray-600">{profile.email}</p>
+                <p className="text-muted-foreground">{profile.email}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Personal Information */}
-        <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-6">
+        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Personal Information</CardTitle>
             {!isEditing.personal ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsEditing({...isEditing, personal: true})}
-              >
-                <Edit2 className="h-4 w-4 mr-2" />
-                Edit
+              <Button variant="outline" size="sm" onClick={() => setIsEditing({...isEditing, personal: true})}>
+                <Edit2 className="h-4 w-4 mr-2" /> Edit
               </Button>
             ) : (
               <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsEditing({...isEditing, personal: false})}
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Cancel
+                <Button variant="outline" size="sm" onClick={() => setIsEditing({...isEditing, personal: false})}>
+                  <X className="h-4 w-4 mr-2" /> Cancel
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={handleSavePersonal}
-                >
-                  <Save className="h-4 w-4 mr-2" />
-                  Save
+                <Button size="sm" onClick={handleSavePersonal}>
+                  <Save className="h-4 w-4 mr-2" /> Save
                 </Button>
               </div>
             )}
@@ -132,68 +104,35 @@ const ProfilePage = () => {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  value={profile.name}
-                  onChange={(e) => setProfile({...profile, name: e.target.value})}
-                  disabled={!isEditing.personal}
-                  className="mt-1"
-                />
+                <Input id="name" value={profile.name} onChange={(e) => setProfile({...profile, name: e.target.value})} disabled={!isEditing.personal} className="mt-1" />
               </div>
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={profile.email}
-                  onChange={(e) => setProfile({...profile, email: e.target.value})}
-                  disabled={!isEditing.personal}
-                  className="mt-1"
-                />
+                <Input id="email" type="email" value={profile.email} onChange={(e) => setProfile({...profile, email: e.target.value})} disabled={!isEditing.personal} className="mt-1" />
               </div>
               <div>
                 <Label htmlFor="phone">Phone</Label>
-                <Input
-                  id="phone"
-                  value={profile.phone}
-                  onChange={(e) => setProfile({...profile, phone: e.target.value})}
-                  disabled={!isEditing.personal}
-                  className="mt-1"
-                />
+                <Input id="phone" value={profile.phone} onChange={(e) => setProfile({...profile, phone: e.target.value})} disabled={!isEditing.personal} className="mt-1" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Change Password */}
-        <Card className="bg-white/70 backdrop-blur-sm border-gray-200 mb-6">
+        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Change Password</CardTitle>
             {!isEditing.password ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsEditing({...isEditing, password: true})}
-              >
-                <Edit2 className="h-4 w-4 mr-2" />
-                Edit
+              <Button variant="outline" size="sm" onClick={() => setIsEditing({...isEditing, password: true})}>
+                <Edit2 className="h-4 w-4 mr-2" /> Edit
               </Button>
             ) : (
               <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsEditing({...isEditing, password: false})}
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Cancel
+                <Button variant="outline" size="sm" onClick={() => setIsEditing({...isEditing, password: false})}>
+                  <X className="h-4 w-4 mr-2" /> Cancel
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={handleSavePassword}
-                >
-                  <Save className="h-4 w-4 mr-2" />
-                  Save
+                <Button size="sm" onClick={handleSavePassword}>
+                  <Save className="h-4 w-4 mr-2" /> Save
                 </Button>
               </div>
             )}
@@ -203,68 +142,41 @@ const ProfilePage = () => {
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="current-password">Current Password</Label>
-                  <Input
-                    id="current-password"
-                    type="password"
-                    value={passwords.current}
-                    onChange={(e) => setPasswords({...passwords, current: e.target.value})}
-                    className="mt-1"
-                  />
+                  <Input id="current-password" type="password" value={passwords.current} onChange={(e) => setPasswords({...passwords, current: e.target.value})} className="mt-1" />
                 </div>
                 <div>
                   <Label htmlFor="new-password">New Password</Label>
-                  <Input
-                    id="new-password"
-                    type="password"
-                    value={passwords.new}
-                    onChange={(e) => setPasswords({...passwords, new: e.target.value})}
-                    className="mt-1"
-                  />
+                  <Input id="new-password" type="password" value={passwords.new} onChange={(e) => setPasswords({...passwords, new: e.target.value})} className="mt-1" />
                 </div>
                 <div>
                   <Label htmlFor="confirm-password">Confirm New Password</Label>
-                  <Input
-                    id="confirm-password"
-                    type="password"
-                    value={passwords.confirm}
-                    onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
-                    className="mt-1"
-                  />
+                  <Input id="confirm-password" type="password" value={passwords.confirm} onChange={(e) => setPasswords({...passwords, confirm: e.target.value})} className="mt-1" />
                 </div>
               </div>
             ) : (
-              <p className="text-gray-600">
-                Click "Edit" to change your password
-              </p>
+              <p className="text-muted-foreground">Click "Edit" to change your password</p>
             )}
           </CardContent>
         </Card>
 
         {/* Danger Zone */}
-        <Card className="bg-red-50/70 backdrop-blur-sm border-red-200">
+        <Card className="bg-destructive/5 backdrop-blur-sm border-destructive/20">
           <CardHeader>
-            <CardTitle className="text-red-700">Danger Zone</CardTitle>
+            <CardTitle className="text-destructive">Danger Zone</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-medium text-red-700">Delete Account</h3>
-                <p className="text-sm text-red-600">
-                  This action is irreversible and will delete all your data.
-                </p>
+                <h3 className="font-medium text-destructive">Delete Account</h3>
+                <p className="text-sm text-destructive/80">This action is irreversible and will delete all your data.</p>
               </div>
-              <Button
-                variant="destructive"
-                onClick={handleDeleteAccount}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete Account
+              <Button variant="destructive" onClick={handleDeleteAccount}>
+                <Trash2 className="h-4 w-4 mr-2" /> Delete Account
               </Button>
             </div>
           </CardContent>
         </Card>
       </div>
-
     </div>
   );
 };

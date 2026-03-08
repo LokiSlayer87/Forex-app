@@ -48,23 +48,13 @@ const CurrencyForecastViewer = () => {
     setHistoricalData([]);
 
     try {
-      const result = await fetchForecast({
-        currency: selectedPair,
-        startDate,
-        endDate,
-      });
-
+      const result = await fetchForecast({ currency: selectedPair, startDate, endDate });
       setHistoricalData(result.historical);
       setForecastData(result.forecast);
-
-      toast({
-        title: "Forecast Complete",
-        description: `Generated ${result.forecast.length} predictions for ${selectedPair}.`,
-      });
+      toast({ title: "Forecast Complete", description: `Generated ${result.forecast.length} predictions for ${selectedPair}.` });
     } catch (error: any) {
       console.error("Forecast error:", error);
       const message = error.message || "Failed to generate forecast.";
-
       if (message === "RATE_LIMITED" || message.includes("429")) {
         toast({ title: "Rate Limited", description: "Too many requests. Please wait a moment and try again.", variant: "destructive" });
       } else if (message === "PAYMENT_REQUIRED" || message.includes("402")) {
@@ -77,14 +67,13 @@ const CurrencyForecastViewer = () => {
     }
   };
 
-  // Combine historical + forecast for chart/table display
   const allData = [
     ...historicalData.map((d) => ({ id: 0, date: d.date, value: d.value, currency: d.currency })),
     ...forecastData.map((d, i) => ({ id: i + 1, date: d.date, value: d.value, currency: d.currency })),
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-background to-accent/30">
       <ForecastHeader />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
@@ -105,18 +94,18 @@ const CurrencyForecastViewer = () => {
 
           <div className="w-full">
             {isLoading ? (
-              <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+              <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
                 <CardContent className="p-6 lg:p-8 text-center flex flex-col justify-center h-full min-h-[300px]">
-                  <Loader className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+                  <Loader className="h-12 w-12 animate-spin mx-auto mb-4 text-primary" />
                   <h3 className="text-lg font-semibold mb-2">Generating Forecast</h3>
-                  <p className="text-gray-600 mb-4 text-sm">
+                  <p className="text-muted-foreground mb-4 text-sm">
                     Fetching historical data and generating AI-powered predictions...
                   </p>
-                  <div className="bg-blue-50 rounded-lg p-3">
-                    <p className="text-sm text-blue-700">
+                  <div className="bg-primary/10 rounded-lg p-3">
+                    <p className="text-sm text-primary">
                       Currency: <span className="font-semibold">{selectedPair}</span>
                     </p>
-                    <p className="text-sm text-blue-700">
+                    <p className="text-sm text-primary">
                       Period: {startDate} to {endDate}
                     </p>
                   </div>
