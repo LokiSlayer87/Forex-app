@@ -23,9 +23,9 @@ const quickLinks = [
 
 // Upcoming payments (mirrors TuitionPaymentScheduler data)
 const upcomingPayments = [
-  { id: "1", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-01-15"), currency: "EUR", status: "overdue" as const },
-  { id: "2", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-04-15"), currency: "EUR", status: "pending" as const },
-];
+  { id: "1", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-01-15"), currency: "EUR", status: "overdue" },
+  { id: "2", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-04-15"), currency: "EUR", status: "pending" },
+] as const;
 
 const Home = () => {
   const now = new Date();
