@@ -213,7 +213,7 @@ const BankComparisonPage = () => {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-6 pb-24 space-y-6">
         {/* Bank Selection */}
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
           <CardHeader>
