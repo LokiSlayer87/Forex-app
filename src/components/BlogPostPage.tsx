@@ -153,7 +153,7 @@ const BlogPostPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-10">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-24">
       <div className="bg-white/80 backdrop-blur-md shadow-sm">
         <div className="max-w-3xl mx-auto px-4 py-4">
           <Link to="/blog">
