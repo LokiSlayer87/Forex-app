@@ -85,9 +85,9 @@ const ForecastForm = ({
                 id="end-date"
                 type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                min={startDate}
-                className="w-full"
+                readOnly
+                disabled
+                className="w-full bg-muted cursor-not-allowed"
               />
             </div>
           </div>
