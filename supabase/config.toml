@@ -1,1 +1,4 @@
 project_id = "xexneznbjfaxpgtknbft"
+
+[functions.get-forex-rates]
+verify_jwt = false
