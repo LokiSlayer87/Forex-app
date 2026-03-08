@@ -273,7 +273,9 @@ const TuitionPaymentScheduler = () => {
             <CardTitle className="text-lg">Upcoming Payments</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {payments.map((payment) => (
+            {payments.filter(p => p.status !== "paid").length === 0 ? (
+              <p className="text-center text-sm text-muted-foreground py-4">No upcoming payments. You're all caught up!</p>
+            ) : payments.filter(p => p.status !== "paid").map((payment) => (
               <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
                   {getStatusIcon(payment.status)}
