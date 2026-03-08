@@ -117,7 +117,7 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
           </ResponsiveContainer>
         </div>
         {data.length > 0 && (
-          <div className="mt-4 text-xs text-gray-500 text-center">
+          <div className="mt-4 text-xs text-muted-foreground text-center">
             Range: {minValue.toFixed(6)} - {maxValue.toFixed(6)}
           </div>
         )}
