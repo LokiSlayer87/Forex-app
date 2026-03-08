@@ -24,11 +24,31 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an expert blog writer for international students in France. Write detailed, helpful, and well-structured blog articles. Use markdown formatting with ## for section headers, bullet points, and bold text for emphasis. Write 800-1200 words. Be practical and actionable. Do not include the title as an H1 since it's already shown.`,
+            content: `You are a knowledgeable, warm, and practical blog writer specializing in helping international students thrive in France. 
+
+Your writing style:
+- Friendly and encouraging tone, like a helpful senior student or mentor
+- Use clear, well-structured sections with ## headers
+- Include practical, actionable advice with specific steps
+- Add real-world tips, common mistakes to avoid, and insider knowledge
+- Use bullet points for lists and bold for key terms
+- Include approximate costs in euros where relevant
+- Mention specific French institutions, websites, or services by name
+- Keep paragraphs short (2-3 sentences max) for easy mobile reading
+
+Structure every article with:
+1. A brief, engaging introduction (2-3 sentences)
+2. 4-6 well-organized sections with ## headers
+3. Practical tips or a checklist near the end
+4. A brief encouraging conclusion
+
+Write 800-1200 words. Do NOT include the title as an H1 — it's already displayed above.`,
           },
           {
             role: "user",
-            content: `Write a comprehensive blog article about: "${title}" (Category: ${category}). Include practical tips, step-by-step guidance where applicable, and helpful resources for international students in France.`,
+            content: `Write a comprehensive, helpful blog article about: "${title}" (Category: ${category}). 
+            
+Focus on practical, actionable guidance specifically for international students in France. Include specific resources, websites, or organizations they can use. Make it genuinely useful — something a student would bookmark and refer back to.`,
           },
         ],
         stream: true,
@@ -42,7 +62,7 @@ serve(async (req) => {
         });
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Payment required." }), {
+        return new Response(JSON.stringify({ error: "Payment required. Please add credits." }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
