@@ -1,174 +1,147 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BookOpen, Search, Calendar, User, ArrowRight, ArrowLeft, Bell, TrendingUp, Building2, Home } from "lucide-react";
+import { BookOpen, Search, ArrowRight, ArrowLeft, Bell, User, Clock, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
-import visaGuideImg from "@/assets/blog/visa-guide.jpg";
-import studentHousingImg from "@/assets/blog/student-housing.jpg";
-import bankingFranceImg from "@/assets/blog/banking-france.jpg";
-import healthcareFranceImg from "@/assets/blog/healthcare-france.jpg";
-import partTimeJobsImg from "@/assets/blog/part-time-jobs.jpg";
-import frenchLanguageImg from "@/assets/blog/french-language.jpg";
+import { blogPosts, blogCategories } from "@/data/blogPosts";
 
 const BlogPage = () => {
-  const blogPosts = [
-    {
-      id: 1,
-      title: "Complete Guide to Student Visa Application in France",
-      excerpt: "Everything you need to know about applying for a student visa, required documents, and timeline.",
-      category: "Visa & Legal",
-      readTime: "8 min read",
-      date: "Dec 15, 2024",
-      author: "Marie Dubois",
-      image: visaGuideImg
-    },
-    {
-      id: 2,
-      title: "Finding Affordable Student Housing in Paris",
-      excerpt: "Tips for finding budget-friendly accommodation, from university dorms to shared apartments.",
-      category: "Housing",
-      readTime: "6 min read",
-      date: "Dec 12, 2024",
-      author: "Thomas Martin",
-      image: studentHousingImg
-    },
-    {
-      id: 3,
-      title: "Banking in France: A Student's Guide",
-      excerpt: "How to open a bank account, understand French banking, and manage your finances as a student.",
-      category: "Finance",
-      readTime: "5 min read",
-      date: "Dec 10, 2024",
-      author: "Sophie Leroy",
-      image: bankingFranceImg
-    },
-    {
-      id: 4,
-      title: "Understanding French Healthcare System for Students",
-      excerpt: "Navigate the French healthcare system, student insurance, and finding doctors near you.",
-      category: "Healthcare",
-      readTime: "7 min read",
-      date: "Dec 8, 2024",
-      author: "Dr. Jean Pierre",
-      image: healthcareFranceImg
-    },
-    {
-      id: 5,
-      title: "Part-time Jobs for International Students in France",
-      excerpt: "Legal requirements, best job opportunities, and how to balance work with studies.",
-      category: "Employment",
-      readTime: "6 min read",
-      date: "Dec 5, 2024",
-      author: "Claire Moreau",
-      image: partTimeJobsImg
-    },
-    {
-      id: 6,
-      title: "French Language Learning Tips for Students",
-      excerpt: "Effective strategies to improve your French, free resources, and language exchange programs.",
-      category: "Language",
-      readTime: "5 min read",
-      date: "Dec 3, 2024",
-      author: "Pierre Dubois",
-      image: frenchLanguageImg
-    }
-  ];
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const filteredPosts = blogPosts.filter((post) => {
+    const matchesSearch =
+      post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === "All" || post.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-20">
-      {/* Header with Back Button and Notification */}
-      <div className="bg-white/80 backdrop-blur-md shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-background to-accent/30 pb-24">
+      {/* Header */}
+      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <Link to="/home">
-              <Button variant="ghost" size="sm" className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" />
                 Back to Home
               </Button>
             </Link>
-            <Bell className="h-6 w-6 text-gray-700" />
+            <Bell className="h-5 w-5 text-muted-foreground" />
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto space-y-6 p-4">
-        {/* Header */}
-        <div className="text-center space-y-4 pt-6">
-          <div className="flex justify-center">
-            <BookOpen className="h-12 w-12 text-blue-600" />
+      <div className="max-w-5xl mx-auto space-y-8 p-4">
+        {/* Hero Header */}
+        <div className="text-center space-y-4 pt-8 pb-2">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-2">
+            <BookOpen className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">Student Life in France</h1>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Your comprehensive guide to navigating life as an international student in France. 
-            From visa applications to finding housing, we've got you covered.
+          <h1 className="text-4xl font-bold text-foreground tracking-tight">
+            Student Life in France
+          </h1>
+          <p className="text-muted-foreground max-w-xl mx-auto text-base leading-relaxed">
+            Your comprehensive guide to navigating life as an international student in France.
           </p>
         </div>
 
-        {/* Search */}
-        <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
-          <CardContent className="p-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search articles..."
-                className="pl-10"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        {/* Search & Filters */}
+        <div className="space-y-4">
+          <div className="relative max-w-lg mx-auto">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search articles..."
+              className="pl-11 h-12 rounded-xl bg-card border-border shadow-sm"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
 
-        {/* Blog Posts Grid */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {blogPosts.map((post) => (
-            <Card key={post.id} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 overflow-hidden hover:shadow-xl transition-shadow flex flex-col">
-              <div className="aspect-video overflow-hidden">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <CardContent className="p-4 space-y-3 flex flex-col flex-1">
-                <Badge variant="outline" className="text-xs w-fit">
-                  {post.category}
-                </Badge>
-                <h3 className="font-bold text-gray-900 line-clamp-2 min-h-[2.5rem]">{post.title}</h3>
-                <p className="text-gray-600 text-sm line-clamp-2 min-h-[2.5rem]">{post.excerpt}</p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <div className="flex items-center gap-1">
-                    <User className="h-3 w-3" />
-                    {post.author}
-                  </div>
-                  <span>{post.readTime}</span>
-                </div>
-                <div className="mt-auto pt-1">
-                  <Link to={`/blog/${post.id}`}>
-                    <Button variant="outline" size="sm" className="w-full group">
-                      Read More
-                      <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          <div className="flex flex-wrap justify-center gap-2">
+            {blogCategories.map((category) => (
+              <Button
+                key={category}
+                variant={activeCategory === category ? "default" : "outline"}
+                size="sm"
+                className={`rounded-full text-xs transition-all ${
+                  activeCategory === category
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "bg-card hover:bg-accent text-muted-foreground hover:text-foreground"
+                }`}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </Button>
+            ))}
+          </div>
         </div>
 
-        {/* Newsletter Signup */}
-        <Card className="bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0">
-          <CardContent className="p-6 text-center space-y-4">
+        {/* Blog Posts Grid */}
+        {filteredPosts.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-muted-foreground">No articles found matching your search.</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredPosts.map((post, index) => (
+              <Link to={`/blog/${post.id}`} key={post.id} className="group">
+                <Card className="bg-card border-border overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
+                  <div className="aspect-[16/10] overflow-hidden relative">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <Badge className="absolute top-3 left-3 bg-card/90 text-foreground text-[10px] font-medium backdrop-blur-sm border-0">
+                      {post.category}
+                    </Badge>
+                  </div>
+                  <CardContent className="p-4 space-y-3 flex flex-col flex-1">
+                    <h3 className="font-semibold text-foreground line-clamp-2 min-h-[2.75rem] leading-snug group-hover:text-primary transition-colors">
+                      {post.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm line-clamp-2 min-h-[2.5rem] leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                    <div className="mt-auto pt-2 flex items-center justify-between text-xs text-muted-foreground border-t border-border/50">
+                      <div className="flex items-center gap-1.5">
+                        <User className="h-3 w-3" />
+                        <span>{post.author}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="h-3 w-3" />
+                        <span>{post.readTime}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Newsletter CTA */}
+        <Card className="bg-primary text-primary-foreground border-0 overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80" />
+          <CardContent className="p-8 text-center space-y-4 relative z-10">
             <h3 className="text-xl font-bold">Stay Updated</h3>
-            <p className="text-blue-100">
+            <p className="text-primary-foreground/80 max-w-md mx-auto text-sm">
               Get the latest tips and guides for international students in France delivered to your inbox.
             </p>
-            <div className="flex gap-2 max-w-md mx-auto">
+            <div className="flex gap-2 max-w-sm mx-auto">
               <Input
                 placeholder="Enter your email"
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/70"
+                className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/50 h-10"
               />
-              <Button variant="secondary">Subscribe</Button>
+              <Button variant="secondary" size="sm" className="px-6 shrink-0">
+                Subscribe
+              </Button>
             </div>
           </CardContent>
         </Card>
