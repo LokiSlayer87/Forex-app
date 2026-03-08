@@ -2,3 +2,6 @@ project_id = "xexneznbjfaxpgtknbft"
 
 [functions.get-forex-rates]
 verify_jwt = false
+
+[functions.forecast-currency]
+verify_jwt = false
