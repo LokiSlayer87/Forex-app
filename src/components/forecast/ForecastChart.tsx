@@ -54,11 +54,11 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
   ];
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+    <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Chart</CardTitle>
         {data.length > 0 && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {data[0].currency} Exchange Rate Predictions
           </p>
         )}
