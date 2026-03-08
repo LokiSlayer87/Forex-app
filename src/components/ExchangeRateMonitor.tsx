@@ -131,7 +131,7 @@ const ExchangeRateMonitor = () => {
         </div>
 
         {/* Exchange Rate Cards */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           {loading
             ? Array.from({ length: 4 }).map((_, i) => (
                 <Card key={i} className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
