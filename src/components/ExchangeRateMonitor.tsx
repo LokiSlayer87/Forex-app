@@ -98,8 +98,8 @@ const ExchangeRateMonitor = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 px-3 sm:px-4 py-4 pb-24">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
         <div className="text-center space-y-4 pt-6">
           <h1 className="text-3xl font-bold text-gray-900">Live Exchange Rates</h1>
@@ -131,7 +131,7 @@ const ExchangeRateMonitor = () => {
         </div>
 
         {/* Exchange Rate Cards */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           {loading
             ? Array.from({ length: 4 }).map((_, i) => (
                 <Card key={i} className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
@@ -205,7 +205,7 @@ const ExchangeRateMonitor = () => {
         </Card>
 
         {/* Info Cards */}
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="bg-white/60 backdrop-blur-sm shadow-md border-0">
             <CardContent className="p-4 text-center space-y-2">
               <div className="text-2xl">📈</div>
