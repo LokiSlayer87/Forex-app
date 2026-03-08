@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrendingUp, TrendingDown, RefreshCw, Wifi, WifiOff } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+
+const CLOUD_FUNCTION_URL = `https://xexneznbjfaxpgtknbft.supabase.co/functions/v1/get-forex-rates`;
 
 interface ExchangeRate {
   currency: string;
