@@ -34,7 +34,7 @@ async function fetchHistoricalRates(
   startDate: string,
   endDate: string
 ): Promise<HistoricalRate[]> {
-  const url = `https://api.frankfurter.dev/${startDate}..${endDate}?from=${from}&to=${to}`;
+  const url = `https://api.frankfurter.dev/v1/${startDate}..${endDate}?from=${from}&to=${to}`;
   console.log("Fetching historical rates:", url);
 
   const resp = await fetch(url);
