@@ -50,8 +50,8 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
   const resourceLinks = [
     { to: '/blog', label: 'Blog', icon: BookOpen },
     { to: '/glossary', label: 'Glossary', icon: BookOpen },
-    { to: '/help', label: 'Help', icon: HelpCircle },
     { to: '/bank-comparison', label: 'Banks', icon: Building2 },
+    { to: '/help', label: 'Help', icon: HelpCircle },
   ];
 
   const authenticatedLinks = [
