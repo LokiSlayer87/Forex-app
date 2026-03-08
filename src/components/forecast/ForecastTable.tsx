@@ -51,10 +51,10 @@ const ForecastTable = ({ data }: ForecastTableProps) => {
                 </TableHeader>
                 <TableBody>
                   {data.map((row) => (
-                    <TableRow key={row.id} className="hover:bg-gray-50/50 transition-colors">
+                    <TableRow key={row.id} className="hover:bg-muted/50 transition-colors">
                       <TableCell className="py-3">{formatDate(row.date)}</TableCell>
                       <TableCell className="py-3">
-                        <span className="font-medium text-blue-600">{row.currency}</span>
+                        <span className="font-medium text-primary">{row.currency}</span>
                       </TableCell>
                       <TableCell className="font-mono text-right py-3">
                         {formatValue(row.value)}
