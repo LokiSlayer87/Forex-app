@@ -111,7 +111,7 @@ const TuitionPaymentScheduler = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-36">
       <div className="max-w-md mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2 pt-6">
@@ -348,15 +348,15 @@ const TuitionPaymentScheduler = () => {
         </Card>
       </div>
 
-      {/* Fixed Add Button */}
-      <div className="fixed bottom-4 left-4 right-4 flex justify-center">
+      {/* Fixed Add Button - positioned above bottom nav */}
+      <div className="fixed bottom-20 left-4 right-4 flex justify-center z-20">
         <Button
           onClick={() => setShowAddForm(!showAddForm)}
           className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full shadow-lg"
           size="lg"
         >
           <Plus className="mr-2 h-5 w-5" />
-          Add New Payment
+          {showAddForm ? "Close Form" : "Add New Payment"}
         </Button>
       </div>
     </div>
