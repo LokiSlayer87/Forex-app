@@ -59,7 +59,6 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/tuition-scheduler', label: 'Scheduler', icon: Calendar },
     { to: '/currency-forecast', label: 'Forecast', icon: LineChart },
-    { to: '/profile', label: 'Profile', icon: User },
   ];
 
   return (
