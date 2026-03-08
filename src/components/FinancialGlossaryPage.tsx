@@ -3,14 +3,12 @@ import React, { useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Search, Home, TrendingUp, History, Calendar, Settings } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search } from 'lucide-react';
 
 interface GlossaryEntry {
   french: string;
   english: string;
   chinese: string;
-  category?: string;
 }
 
 const glossaryData: GlossaryEntry[] = [
@@ -52,7 +50,6 @@ const FinancialGlossaryPage = () => {
 
   const filteredGlossary = useMemo(() => {
     let filtered = glossaryData;
-
     if (searchTerm) {
       filtered = filtered.filter(entry =>
         entry.french.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -60,13 +57,9 @@ const FinancialGlossaryPage = () => {
         entry.chinese.includes(searchTerm)
       );
     }
-
     if (selectedLetter) {
-      filtered = filtered.filter(entry =>
-        entry.french.charAt(0).toUpperCase() === selectedLetter
-      );
+      filtered = filtered.filter(entry => entry.french.charAt(0).toUpperCase() === selectedLetter);
     }
-
     return filtered.sort((a, b) => a.french.localeCompare(b.french));
   }, [searchTerm, selectedLetter]);
 
@@ -76,76 +69,52 @@ const FinancialGlossaryPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      {/* Header */}
-      <div className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-10">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-accent to-secondary">
+      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            📘 Multilingual Financial Glossary
-          </h1>
-          <p className="text-gray-600">
-            Discover financial terms in French, English and Chinese
-          </p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">📘 Multilingual Financial Glossary</h1>
+          <p className="text-muted-foreground">Discover financial terms in French, English and Chinese</p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-        {/* Search Bar */}
         <div className="mb-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              type="text"
-              placeholder="Search for a financial term..."
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setSelectedLetter('');
-              }}
-              className="pl-10 bg-white/70 border-gray-200"
-            />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Input type="text" placeholder="Search for a financial term..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setSelectedLetter(''); }} className="pl-10 bg-card/70 border-border" />
           </div>
         </div>
 
-        {/* Alphabet Navigation */}
         <div className="mb-6">
           <div className="flex flex-wrap gap-1 justify-center">
             {alphabet.map((letter) => (
-              <Button
-                key={letter}
-                variant={selectedLetter === letter ? "default" : "outline"}
-                size="sm"
-                onClick={() => handleLetterClick(letter)}
-                className="w-8 h-8 p-0 text-xs"
-              >
+              <Button key={letter} variant={selectedLetter === letter ? "default" : "outline"} size="sm" onClick={() => handleLetterClick(letter)} className="w-8 h-8 p-0 text-xs">
                 {letter}
               </Button>
             ))}
           </div>
         </div>
 
-        {/* Results Count */}
-        <div className="mb-4 text-center text-gray-600">
+        <div className="mb-4 text-center text-muted-foreground">
           {filteredGlossary.length} term{filteredGlossary.length !== 1 ? 's' : ''} found
         </div>
 
-        {/* Glossary Entries */}
         <div className="space-y-4">
           {filteredGlossary.map((entry, index) => (
-            <Card key={index} className="bg-white/70 backdrop-blur-sm border-gray-200 hover:shadow-md transition-shadow">
+            <Card key={index} className="bg-card/70 backdrop-blur-sm border-border hover:shadow-md transition-shadow">
               <CardContent className="p-4">
                 <div className="grid gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500">🇫🇷</span>
-                    <h3 className="text-lg font-bold text-gray-900">{entry.french}</h3>
+                    <span className="text-sm text-muted-foreground">🇫🇷</span>
+                    <h3 className="text-lg font-bold text-foreground">{entry.french}</h3>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500">🇬🇧</span>
-                    <p className="text-gray-700">{entry.english}</p>
+                    <span className="text-sm text-muted-foreground">🇬🇧</span>
+                    <p className="text-foreground">{entry.english}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500">🇨🇳</span>
-                    <p className="text-gray-700">{entry.chinese}</p>
+                    <span className="text-sm text-muted-foreground">🇨🇳</span>
+                    <p className="text-foreground">{entry.chinese}</p>
                   </div>
                 </div>
               </CardContent>
@@ -155,11 +124,10 @@ const FinancialGlossaryPage = () => {
 
         {filteredGlossary.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-500">No terms found for your search.</p>
+            <p className="text-muted-foreground">No terms found for your search.</p>
           </div>
         )}
       </div>
-
     </div>
   );
 };

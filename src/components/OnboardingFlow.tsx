@@ -39,7 +39,6 @@ const OnboardingFlow = () => {
     if (currentStep < onboardingSteps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      // After onboarding, go to login/signup
       navigate('/login');
     }
   };
@@ -47,47 +46,42 @@ const OnboardingFlow = () => {
   const currentStepData = onboardingSteps[currentStep];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-500 via-purple-500 to-teal-400 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white shadow-2xl">
+    <div className="min-h-screen bg-gradient-to-br from-primary via-primary/80 to-accent flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-card shadow-2xl">
         <CardContent className="p-8 text-center">
-          {/* Progress indicators */}
           <div className="flex justify-center space-x-2 mb-8">
             {onboardingSteps.map((_, index) => (
               <div
                 key={index}
                 className={`w-2 h-2 rounded-full ${
-                  index <= currentStep ? 'bg-blue-600' : 'bg-gray-300'
+                  index <= currentStep ? 'bg-primary' : 'bg-muted-foreground/30'
                 }`}
               />
             ))}
           </div>
 
-          {/* Illustration */}
           <div className="text-6xl mb-6">
             {currentStepData.illustration}
           </div>
 
-          {/* Content */}
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl font-bold text-foreground mb-4">
             {currentStepData.title}
           </h2>
           
-          <p className="text-gray-600 mb-8 leading-relaxed">
+          <p className="text-muted-foreground mb-8 leading-relaxed">
             {currentStepData.description}
           </p>
 
-          {/* Action Button */}
           <Button 
             onClick={handleNext}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
+            className="w-full py-3"
           >
             {currentStepData.buttonText}
           </Button>
 
-          {/* Skip option */}
           <button 
             onClick={() => navigate('/login')}
-            className="mt-4 text-sm text-gray-500 hover:text-gray-700"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
           >
             Skip to Login
           </button>

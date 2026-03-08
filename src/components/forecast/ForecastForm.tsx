@@ -37,7 +37,7 @@ const ForecastForm = ({
   ];
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+    <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Parameters</CardTitle>
       </CardHeader>
@@ -92,11 +92,7 @@ const ForecastForm = ({
             </div>
           </div>
 
-          <Button 
-            type="submit" 
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors"
-            disabled={isLoading || !selectedPair}
-          >
+          <Button type="submit" className="w-full" disabled={isLoading || !selectedPair}>
             {isLoading ? "Submitting..." : "View Predictions"}
           </Button>
         </form>

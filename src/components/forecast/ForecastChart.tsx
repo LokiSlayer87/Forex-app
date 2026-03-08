@@ -26,12 +26,12 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
 
   if (data.length === 0) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+      <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Forecast Chart</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500 flex flex-col justify-center min-h-[250px]">
+          <div className="text-center py-8 text-muted-foreground flex flex-col justify-center min-h-[250px]">
             <p className="text-base mb-2">No data to display in chart.</p>
             <p className="text-sm">Submit a forecast request to see the chart.</p>
           </div>
@@ -54,11 +54,11 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
   ];
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 h-full">
+    <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 h-full">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Chart</CardTitle>
         {data.length > 0 && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {data[0].currency} Exchange Rate Predictions
           </p>
         )}
@@ -117,7 +117,7 @@ const ForecastChart = ({ data }: ForecastChartProps) => {
           </ResponsiveContainer>
         </div>
         {data.length > 0 && (
-          <div className="mt-4 text-xs text-gray-500 text-center">
+          <div className="mt-4 text-xs text-muted-foreground text-center">
             Range: {minValue.toFixed(6)} - {maxValue.toFixed(6)}
           </div>
         )}

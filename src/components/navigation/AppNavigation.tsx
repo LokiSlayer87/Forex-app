@@ -62,7 +62,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
   ];
 
   return (
-    <nav className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+    <nav className="bg-card/90 backdrop-blur-md border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -72,22 +72,21 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
               alt="ForEX Logo" 
               className="h-8 w-8"
             />
-            <span className="text-xl font-bold text-gray-900">ForEX</span>
+            <span className="text-xl font-bold text-foreground">ForEX</span>
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
             {isAuthenticated ? (
               <>
-                {/* Main Navigation Links */}
                 {authenticatedLinks.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
                     className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       location.pathname === link.to
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-foreground hover:text-primary hover:bg-muted'
                     }`}
                   >
                     <link.icon className="h-4 w-4" />
@@ -95,20 +94,19 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                   </Link>
                 ))}
 
-                {/* Resources Dropdown */}
                 <NavigationMenu>
                   <NavigationMenuList>
                     <NavigationMenuItem>
-                      <NavigationMenuTrigger className="text-gray-700 hover:text-blue-600">
+                      <NavigationMenuTrigger className="text-foreground hover:text-primary">
                         Resources
                       </NavigationMenuTrigger>
                       <NavigationMenuContent>
-                        <div className="p-4 w-48 bg-white">
+                        <div className="p-4 w-48 bg-card">
                           {resourceLinks.map((link) => (
                             <Link
                               key={link.to}
                               to={link.to}
-                              className="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-50 transition-colors"
+                              className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors"
                             >
                               <link.icon className="h-4 w-4" />
                               <span>{link.label}</span>
@@ -120,7 +118,6 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                   </NavigationMenuList>
                 </NavigationMenu>
 
-                {/* User Profile Dropdown */}
                 <NavigationMenu>
                   <NavigationMenuList>
                     <NavigationMenuItem>
@@ -133,21 +130,21 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                         </Avatar>
                       </NavigationMenuTrigger>
                       <NavigationMenuContent>
-                        <div className="p-4 w-56 bg-white">
-                          <div className="border-b pb-2 mb-2">
+                        <div className="p-4 w-56 bg-card">
+                          <div className="border-b border-border pb-2 mb-2">
                             <p className="font-medium">{user?.name || 'User'}</p>
-                            <p className="text-sm text-gray-600">{user?.email}</p>
+                            <p className="text-sm text-muted-foreground">{user?.email}</p>
                           </div>
                           <Link
                             to="/profile"
-                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-50 transition-colors"
+                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors"
                           >
                             <User className="h-4 w-4" />
                             <span>Profile Settings</span>
                           </Link>
                           <button
                             onClick={handleLogout}
-                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-50 transition-colors w-full text-left"
+                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors w-full text-left"
                           >
                             <LogOut className="h-4 w-4" />
                             <span>Logout</span>
@@ -160,27 +157,25 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
               </>
             ) : (
               <>
-                {/* Not Logged In Navigation */}
                 <Link
                   to="/home"
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     location.pathname === '/home'
-                      ? 'text-blue-600 bg-blue-50'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                      ? 'text-primary bg-primary/10'
+                      : 'text-foreground hover:text-primary hover:bg-muted'
                   }`}
                 >
                   Home
                 </Link>
                 
-                {/* Resources accessible to non-authenticated users */}
                 {resourceLinks.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
                     className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       location.pathname === link.to
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-foreground hover:text-primary hover:bg-muted'
                     }`}
                   >
                     {link.label}
@@ -194,7 +189,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                     </Button>
                   </Link>
                   <Link to="/signup">
-                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                    <Button size="sm">
                       Sign Up
                     </Button>
                   </Link>
@@ -206,7 +201,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+            className="md:hidden p-2 rounded-md text-foreground hover:text-primary hover:bg-muted"
           >
             <Menu className="h-6 w-6" />
           </button>
@@ -214,16 +209,14 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
 
         {/* Mobile Navigation Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-2">
+          <div className="md:hidden border-t border-border py-2">
             {isAuthenticated ? (
               <div className="space-y-1">
-                {/* User Info */}
-                <div className="px-3 py-2 border-b border-gray-200 mb-2">
+                <div className="px-3 py-2 border-b border-border mb-2">
                   <p className="font-medium">{user?.name || 'User'}</p>
-                  <p className="text-sm text-gray-600">{user?.email}</p>
+                  <p className="text-sm text-muted-foreground">{user?.email}</p>
                 </div>
 
-                {/* Authenticated Links */}
                 {authenticatedLinks.map((link) => (
                   <Link
                     key={link.to}
@@ -231,8 +224,8 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       location.pathname === link.to
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-foreground hover:text-primary hover:bg-muted'
                     }`}
                   >
                     <link.icon className="h-4 w-4" />
@@ -240,9 +233,8 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                   </Link>
                 ))}
 
-                {/* Resources */}
-                <div className="border-t border-gray-200 pt-2 mt-2">
-                  <p className="px-3 py-1 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <div className="border-t border-border pt-2 mt-2">
+                  <p className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                     Resources
                   </p>
                   {resourceLinks.map((link) => (
@@ -250,7 +242,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                       key={link.to}
                       to={link.to}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition-colors"
+                      className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
                     >
                       <link.icon className="h-4 w-4" />
                       <span>{link.label}</span>
@@ -258,13 +250,12 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                   ))}
                 </div>
 
-                {/* Logout */}
                 <button
                   onClick={() => {
                     handleLogout();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition-colors w-full text-left"
+                  className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-muted transition-colors w-full text-left"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
@@ -272,14 +263,13 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
               </div>
             ) : (
               <div className="space-y-1">
-                {/* Not logged in mobile nav */}
                 <Link
                   to="/home"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     location.pathname === '/home'
-                      ? 'text-blue-600 bg-blue-50'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                      ? 'text-primary bg-primary/10'
+                      : 'text-foreground hover:text-primary hover:bg-muted'
                   }`}
                 >
                   Home
@@ -292,16 +282,15 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       location.pathname === link.to
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-foreground hover:text-primary hover:bg-muted'
                     }`}
                   >
                     {link.label}
                   </Link>
                 ))}
 
-                {/* Auth Buttons */}
-                <div className="border-t border-gray-200 pt-2 mt-2 space-y-2">
+                <div className="border-t border-border pt-2 mt-2 space-y-2">
                   <Link
                     to="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
@@ -316,7 +305,7 @@ const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigatio
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="block w-full"
                   >
-                    <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700">
+                    <Button size="sm" className="w-full">
                       Sign Up
                     </Button>
                   </Link>

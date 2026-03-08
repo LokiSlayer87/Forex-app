@@ -7,13 +7,13 @@ import { TrendingUp, Calendar, Building2, BookOpen, LineChart, HelpCircle, BookT
 import { differenceInDays, format } from "date-fns";
 
 const blogTopics = [
-  { title: "How to Open a French Bank Account as a Student", tag: "Banking", color: "text-blue-600 bg-blue-50" },
+  { title: "How to Open a French Bank Account as a Student", tag: "Banking", color: "text-primary bg-primary/10" },
   { title: "Understanding CAF & Student Housing Aid", tag: "Finance", color: "text-green-600 bg-green-50" },
   { title: "Best Money Transfer Apps for Students in France", tag: "Transfers", color: "text-purple-600 bg-purple-50" },
 ];
 
 const quickLinks = [
-  { to: "/dashboard", icon: TrendingUp, label: "Exchange Rates", iconColor: "text-blue-600", bg: "bg-blue-50" },
+  { to: "/dashboard", icon: TrendingUp, label: "Exchange Rates", iconColor: "text-primary", bg: "bg-primary/10" },
   { to: "/tuition-scheduler", icon: Calendar, label: "Payments", iconColor: "text-green-600", bg: "bg-green-50" },
   { to: "/currency-forecast", icon: LineChart, label: "Forecast", iconColor: "text-indigo-600", bg: "bg-indigo-50" },
   { to: "/bank-comparison", icon: Building2, label: "Banks", iconColor: "text-purple-600", bg: "bg-purple-50" },
@@ -21,7 +21,6 @@ const quickLinks = [
   { to: "/help", icon: HelpCircle, label: "Help", iconColor: "text-rose-600", bg: "bg-rose-50" },
 ];
 
-// Upcoming payments (mirrors TuitionPaymentScheduler data)
 const upcomingPayments = [
   { id: "1", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-01-15"), currency: "EUR", status: "overdue" },
   { id: "2", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-04-15"), currency: "EUR", status: "pending" },
@@ -38,17 +37,17 @@ const Home = () => {
 
   const getAlertStyle = () => {
     if (!nextPayment) return { bg: "from-green-500 to-emerald-500", label: "All Caught Up" };
-    if (daysUntilDue !== null && daysUntilDue < 0) return { bg: "from-red-500 to-rose-600", label: "Overdue" };
+    if (daysUntilDue !== null && daysUntilDue < 0) return { bg: "from-destructive to-destructive/80", label: "Overdue" };
     if (daysUntilDue !== null && daysUntilDue <= 3) return { bg: "from-orange-500 to-amber-500", label: "Due Soon" };
-    return { bg: "from-blue-500 to-indigo-500", label: "Upcoming" };
+    return { bg: "from-primary to-primary/70", label: "Upcoming" };
   };
 
   const alertStyle = getAlertStyle();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-background to-accent/30">
       {/* Header */}
-      <div className="bg-white/80 backdrop-blur-md shadow-sm">
+      <div className="bg-card/80 backdrop-blur-md shadow-sm">
         <div className="max-w-md mx-auto px-4 py-5">
           <p className="text-muted-foreground text-sm">Welcome to ForEX</p>
           <h1 className="text-2xl font-bold text-primary">Your student buddy</h1>
@@ -60,10 +59,10 @@ const Home = () => {
         {nextPayment && (
           <section>
             <Link to="/tuition-scheduler">
-              <Card className={`bg-gradient-to-r ${alertStyle.bg} text-white border-0 shadow-lg hover:shadow-xl transition-all`}>
+              <Card className={`bg-gradient-to-r ${alertStyle.bg} text-primary-foreground border-0 shadow-lg hover:shadow-xl transition-all`}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center shrink-0 mt-0.5">
                       {daysUntilDue !== null && daysUntilDue < 0 ? (
                         <AlertCircle className="h-5 w-5" />
                       ) : (
@@ -73,7 +72,7 @@ const Home = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold text-sm">Next Payment Due</h3>
-                        <Badge className="bg-white/20 text-white border-0 text-[10px] px-1.5 py-0">
+                        <Badge className="bg-primary-foreground/20 text-primary-foreground border-0 text-[10px] px-1.5 py-0">
                           {alertStyle.label}
                         </Badge>
                       </div>
@@ -103,7 +102,7 @@ const Home = () => {
           <div className="grid grid-cols-3 gap-3">
             {quickLinks.map((item) => (
               <Link key={item.to} to={item.to}>
-                <Card className="bg-white/80 backdrop-blur-sm shadow-sm border-0 hover:shadow-md transition-all h-full">
+                <Card className="bg-card/80 backdrop-blur-sm shadow-sm border-0 hover:shadow-md transition-all h-full">
                   <CardContent className="p-3 text-center flex flex-col items-center gap-1.5">
                     <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center`}>
                       <item.icon className={`h-5 w-5 ${item.iconColor}`} />
@@ -127,7 +126,7 @@ const Home = () => {
           <div className="space-y-3">
             {blogTopics.map((post, i) => (
               <Link key={i} to="/blog">
-                <Card className="bg-white/80 backdrop-blur-sm shadow-sm border-0 hover:shadow-md transition-all">
+                <Card className="bg-card/80 backdrop-blur-sm shadow-sm border-0 hover:shadow-md transition-all">
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
                       <BookOpen className="h-5 w-5 text-orange-600" />
@@ -148,7 +147,7 @@ const Home = () => {
 
         {/* Security Tip */}
         <section>
-          <Card className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-0 shadow-lg">
+          <Card className="bg-gradient-to-r from-primary to-primary/70 text-primary-foreground border-0 shadow-lg">
             <CardContent className="p-4 flex items-center gap-3">
               <Shield className="h-8 w-8 opacity-90 shrink-0" />
               <div className="flex-1">
