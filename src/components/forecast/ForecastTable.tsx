@@ -28,11 +28,11 @@ const ForecastTable = ({ data }: ForecastTableProps) => {
   };
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm shadow-md border-0 w-full">
+    <Card className="bg-card/80 backdrop-blur-sm shadow-md border-0 w-full">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg font-semibold">Forecast Results</CardTitle>
         {data.length > 0 && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Showing {data.length} forecast entries
           </p>
         )}
