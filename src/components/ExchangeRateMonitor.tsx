@@ -1,8 +1,12 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TrendingUp, TrendingDown, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface ExchangeRate {
   currency: string;
@@ -12,30 +16,65 @@ interface ExchangeRate {
   name: string;
 }
 
-const ExchangeRateMonitor = () => {
-  const [rates, setRates] = useState<ExchangeRate[]>([
-    { currency: "JPY", rate: 163.45, change: -0.8, flag: "🇯🇵", name: "Japanese Yen" },
-    { currency: "CNY", rate: 7.82, change: 0.3, flag: "🇨🇳", name: "Chinese Yuan" },
-    { currency: "USD", rate: 1.05, change: -0.2, flag: "🇺🇸", name: "US Dollar" },
-    { currency: "INR", rate: 89.67, change: 1.2, flag: "🇮🇳", name: "Indian Rupee" }
-  ]);
+const CURRENCY_META: Record<string, { flag: string; name: string }> = {
+  JPY: { flag: "🇯🇵", name: "Japanese Yen" },
+  CNY: { flag: "🇨🇳", name: "Chinese Yuan" },
+  USD: { flag: "🇺🇸", name: "US Dollar" },
+  INR: { flag: "🇮🇳", name: "Indian Rupee" },
+};
 
-  const [lastUpdated, setLastUpdated] = useState(new Date());
+const ExchangeRateMonitor = () => {
+  const [rates, setRates] = useState<ExchangeRate[]>([]);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [isLive, setIsLive] = useState(true);
+  const { toast } = useToast();
+
+  const fetchRates = useCallback(async (showRefreshState = false) => {
+    if (showRefreshState) setRefreshing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('get-forex-rates');
+
+      if (error) throw error;
+
+      const mapped: ExchangeRate[] = data.rates.map((r: { currency: string; rate: number; change: number }) => ({
+        ...r,
+        flag: CURRENCY_META[r.currency]?.flag || "🏳️",
+        name: CURRENCY_META[r.currency]?.name || r.currency,
+      }));
+
+      setRates(mapped);
+      setLastUpdated(new Date());
+      setIsLive(true);
+    } catch (err) {
+      console.error("Failed to fetch rates:", err);
+      setIsLive(false);
+      if (rates.length === 0) {
+        // Fallback to static data on first load failure
+        setRates([
+          { currency: "JPY", rate: 163.45, change: 0, flag: "🇯🇵", name: "Japanese Yen" },
+          { currency: "CNY", rate: 7.82, change: 0, flag: "🇨🇳", name: "Chinese Yuan" },
+          { currency: "USD", rate: 1.05, change: 0, flag: "🇺🇸", name: "US Dollar" },
+          { currency: "INR", rate: 89.67, change: 0, flag: "🇮🇳", name: "Indian Rupee" },
+        ]);
+      }
+      toast({
+        title: "Rate update failed",
+        description: "Using cached rates. Will retry shortly.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [rates.length, toast]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRates(prevRates => 
-        prevRates.map(rate => ({
-          ...rate,
-          rate: rate.rate + (Math.random() - 0.5) * 0.1,
-          change: (Math.random() - 0.5) * 2
-        }))
-      );
-      setLastUpdated(new Date());
-    }, 30000);
-
+    fetchRates();
+    const interval = setInterval(() => fetchRates(), 60000); // Refresh every 60s
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchRates]);
 
   const formatRate = (rate: number) => {
     return rate.toFixed(rate < 10 ? 4 : 2);
@@ -62,57 +101,88 @@ const ExchangeRateMonitor = () => {
           <p className="text-gray-600">
             Real-time currency rates against the Euro for international students
           </p>
-          <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
-            <RefreshCw className="h-4 w-4" />
-            Last updated: {lastUpdated.toLocaleTimeString()}
+          <div className="flex items-center justify-center gap-3 text-sm text-gray-500">
+            <div className="flex items-center gap-1">
+              {isLive ? (
+                <Wifi className="h-4 w-4 text-green-500" />
+              ) : (
+                <WifiOff className="h-4 w-4 text-red-500" />
+              )}
+              <span>{isLive ? "Live" : "Offline"}</span>
+            </div>
+            {lastUpdated && (
+              <span>Updated: {lastUpdated.toLocaleTimeString()}</span>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fetchRates(true)}
+              disabled={refreshing}
+              className="h-8 px-2"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+            </Button>
           </div>
         </div>
 
         {/* Exchange Rate Cards */}
         <div className="grid md:grid-cols-2 gap-6">
-          {rates.map((rate) => (
-            <Card key={rate.currency} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{rate.flag}</span>
-                    <div>
-                      <div className="text-lg font-bold">{rate.currency}/EUR</div>
-                      <div className="text-sm text-gray-600 font-normal">{rate.name}</div>
+          {loading
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <Card key={i} className="bg-white/80 backdrop-blur-sm shadow-lg border-0">
+                  <CardHeader className="pb-3">
+                    <Skeleton className="h-10 w-3/4" />
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <Skeleton className="h-8 w-1/2 mx-auto" />
+                    <Skeleton className="h-6 w-1/4 mx-auto" />
+                    <Skeleton className="h-16 w-full" />
+                  </CardContent>
+                </Card>
+              ))
+            : rates.map((rate) => (
+                <Card key={rate.currency} className="bg-white/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{rate.flag}</span>
+                        <div>
+                          <div className="text-lg font-bold">{rate.currency}/EUR</div>
+                          <div className="text-sm text-gray-600 font-normal">{rate.name}</div>
+                        </div>
+                      </div>
+                      {getTrendIcon(rate.change)}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-gray-900">
+                        €1 = {rate.currency} {formatRate(rate.rate)}
+                      </div>
                     </div>
-                  </div>
-                  {getTrendIcon(rate.change)}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-gray-900">
-                    €1 = {rate.currency} {formatRate(rate.rate)}
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-center">
-                  <Badge className={`${getChangeColor(rate.change)} px-3 py-1`}>
-                    {rate.change > 0 ? '+' : ''}{rate.change.toFixed(2)}%
-                  </Badge>
-                </div>
 
-                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-                  <div className="text-xs text-gray-600 text-center">Conversion Examples</div>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="text-center">
-                      <div className="font-semibold">€100</div>
-                      <div className="text-gray-600">{rate.currency} {(100 * rate.rate).toFixed(0)}</div>
+                    <div className="flex items-center justify-center">
+                      <Badge className={`${getChangeColor(rate.change)} px-3 py-1`}>
+                        {rate.change > 0 ? "+" : ""}{rate.change.toFixed(2)}%
+                      </Badge>
                     </div>
-                    <div className="text-center">
-                      <div className="font-semibold">€1,000</div>
-                      <div className="text-gray-600">{rate.currency} {(1000 * rate.rate).toFixed(0)}</div>
+
+                    <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                      <div className="text-xs text-gray-600 text-center">Conversion Examples</div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="text-center">
+                          <div className="font-semibold">€100</div>
+                          <div className="text-gray-600">{rate.currency} {(100 * rate.rate).toFixed(0)}</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="font-semibold">€1,000</div>
+                          <div className="text-gray-600">{rate.currency} {(1000 * rate.rate).toFixed(0)}</div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  </CardContent>
+                </Card>
+              ))}
         </div>
 
         {/* Rate Alert Banner */}
@@ -134,18 +204,18 @@ const ExchangeRateMonitor = () => {
             <CardContent className="p-4 text-center space-y-2">
               <div className="text-2xl">📈</div>
               <div className="font-semibold text-sm">Live Updates</div>
-              <div className="text-xs text-gray-600">Rates update every 30 seconds</div>
+              <div className="text-xs text-gray-600">Rates refresh every 60 seconds</div>
             </CardContent>
           </Card>
-          
+
           <Card className="bg-white/60 backdrop-blur-sm shadow-md border-0">
             <CardContent className="p-4 text-center space-y-2">
               <div className="text-2xl">💰</div>
-              <div className="font-semibold text-sm">Best Rates</div>
-              <div className="text-xs text-gray-600">Compare and save on transfers</div>
+              <div className="font-semibold text-sm">ECB Rates</div>
+              <div className="text-xs text-gray-600">European Central Bank data</div>
             </CardContent>
           </Card>
-          
+
           <Card className="bg-white/60 backdrop-blur-sm shadow-md border-0">
             <CardContent className="p-4 text-center space-y-2">
               <div className="text-2xl">🔔</div>
