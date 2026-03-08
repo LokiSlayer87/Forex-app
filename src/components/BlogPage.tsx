@@ -5,6 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BookOpen, Search, Calendar, User, ArrowRight, ArrowLeft, Bell, TrendingUp, Building2, Home } from "lucide-react";
 import { Link } from "react-router-dom";
+import visaGuideImg from "@/assets/blog/visa-guide.jpg";
+import studentHousingImg from "@/assets/blog/student-housing.jpg";
+import bankingFranceImg from "@/assets/blog/banking-france.jpg";
+import healthcareFranceImg from "@/assets/blog/healthcare-france.jpg";
+import partTimeJobsImg from "@/assets/blog/part-time-jobs.jpg";
+import frenchLanguageImg from "@/assets/blog/french-language.jpg";
 
 const BlogPage = () => {
   const blogPosts = [
