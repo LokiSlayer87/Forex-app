@@ -93,8 +93,6 @@ const ForecastForm = ({
           </div>
 
           <Button type="submit" className="w-full" disabled={isLoading || !selectedPair}>
-            disabled={isLoading || !selectedPair}
-          >
             {isLoading ? "Submitting..." : "View Predictions"}
           </Button>
         </form>
