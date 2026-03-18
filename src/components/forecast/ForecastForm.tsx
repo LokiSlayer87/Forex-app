@@ -28,7 +28,8 @@ const ForecastForm = ({
   setEndDate,
   onSubmit,
   isLoading,
-  minDateString
+  minDateString,
+  maxDateString
 }: ForecastFormProps) => {
   const currencyPairs = [
     { value: "EURINR", label: "EUR/INR" },

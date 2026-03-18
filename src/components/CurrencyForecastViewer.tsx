@@ -92,6 +92,7 @@ const CurrencyForecastViewer = () => {
               onSubmit={handleSubmit}
               isLoading={isLoading}
               minDateString={minDateString}
+              maxDateString={maxDateString}
             />
           </div>
 
