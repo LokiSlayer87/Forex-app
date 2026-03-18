@@ -8,8 +8,8 @@ const corsHeaders = {
 
 interface ForecastRequest {
   currency: string; // e.g. "EURUSD"
-  startDate: string; // YYYY-MM-DD
-  endDate: string; // YYYY-MM-DD
+  startDate: string; // today (YYYY-MM-DD)
+  endDate: string; // future date (YYYY-MM-DD)
 }
 
 interface HistoricalRate {
@@ -17,13 +17,12 @@ interface HistoricalRate {
   rate: number;
 }
 
-// Map internal pair codes to Frankfurter API params
 function parseCurrencyPair(pair: string): { from: string; to: string } {
   const mapping: Record<string, { from: string; to: string }> = {
     EURUSD: { from: "EUR", to: "USD" },
     EURINR: { from: "EUR", to: "INR" },
     EURJPY: { from: "EUR", to: "JPY" },
-    EURCNH: { from: "EUR", to: "CNY" }, // Frankfurter uses CNY
+    EURCNH: { from: "EUR", to: "CNY" },
   };
   return mapping[pair] || { from: pair.slice(0, 3), to: pair.slice(3) };
 }
@@ -31,10 +30,15 @@ function parseCurrencyPair(pair: string): { from: string; to: string } {
 async function fetchHistoricalRates(
   from: string,
   to: string,
-  startDate: string,
   endDate: string
 ): Promise<HistoricalRate[]> {
-  const url = `https://api.frankfurter.dev/v1/${startDate}..${endDate}?from=${from}&to=${to}`;
+  // Fetch last 90 days of history ending today for context
+  const end = new Date(endDate);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 90);
+  const startStr = start.toISOString().split("T")[0];
+
+  const url = `https://api.frankfurter.dev/v1/${startStr}..${endDate}?from=${from}&to=${to}`;
   console.log("Fetching historical rates:", url);
 
   const resp = await fetch(url);
@@ -59,20 +63,31 @@ async function fetchHistoricalRates(
   return rates;
 }
 
+function countBusinessDays(fromDate: string, toDate: string): number {
+  let count = 0;
+  const current = new Date(fromDate);
+  const end = new Date(toDate);
+  current.setDate(current.getDate() + 1); // start from next day
+  while (current <= end) {
+    const day = current.getDay();
+    if (day !== 0 && day !== 6) count++;
+    current.setDate(current.getDate() + 1);
+  }
+  return Math.max(count, 1);
+}
+
 async function generateForecast(
   historicalRates: HistoricalRate[],
   currency: string,
-  forecastDays: number
+  forecastDays: number,
+  fromDate: string,
+  toDate: string
 ): Promise<{ date: string; value: number }[]> {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-  const lastDate = historicalRates[historicalRates.length - 1].date;
-  const recentRates = historicalRates.slice(-60); // last 60 data points for context
-
-  const ratesText = recentRates
-    .map((r) => `${r.date}: ${r.rate}`)
-    .join("\n");
+  const recentRates = historicalRates.slice(-60);
+  const ratesText = recentRates.map((r) => `${r.date}: ${r.rate}`).join("\n");
 
   const systemPrompt = `You are a financial forecasting expert. Analyze historical exchange rate data and predict future rates using statistical methods similar to ARIMA(2,0,4) on differenced data. Return ONLY a valid JSON array of forecasted values, nothing else.`;
 
@@ -80,7 +95,7 @@ async function generateForecast(
 
 ${ratesText}
 
-Predict the next ${forecastDays} business days of exchange rates starting from the day after ${lastDate}.
+Predict the exchange rates for the next ${forecastDays} business days starting from the day after ${fromDate} up to ${toDate}.
 
 Return ONLY a JSON array of objects with "date" (YYYY-MM-DD format, business days only) and "value" (predicted rate as a number with 6 decimal places). Example:
 [{"date":"2025-01-06","value":1.123456}]
@@ -120,7 +135,6 @@ Important:
   const aiData = await response.json();
   const content = aiData.choices?.[0]?.message?.content || "";
 
-  // Extract JSON array from response
   const jsonMatch = content.match(/\[[\s\S]*\]/);
   if (!jsonMatch) {
     console.error("AI response:", content);
@@ -152,25 +166,26 @@ serve(async (req) => {
 
     const { from, to } = parseCurrencyPair(currency);
 
-    // 1. Fetch historical rates
-    console.log(`Fetching ${from}/${to} rates from ${startDate} to ${endDate}`);
-    const historicalRates = await fetchHistoricalRates(from, to, startDate, endDate);
+    // 1. Fetch historical rates (last 90 days up to today)
+    console.log(`Fetching ${from}/${to} history up to ${startDate}`);
+    const historicalRates = await fetchHistoricalRates(from, to, startDate);
 
     if (historicalRates.length < 5) {
       return new Response(
-        JSON.stringify({ error: "Insufficient historical data for forecasting. Try a wider date range." }),
+        JSON.stringify({ error: "Insufficient historical data for forecasting." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // 2. Generate forecast (next 10 business days)
-    console.log(`Generating forecast with ${historicalRates.length} historical points`);
-    const forecast = await generateForecast(historicalRates, currency, 10);
+    // 2. Calculate business days between today and end date
+    const forecastDays = countBusinessDays(startDate, endDate);
+    console.log(`Generating ${forecastDays} day forecast from ${startDate} to ${endDate}`);
+    const forecast = await generateForecast(historicalRates, currency, forecastDays, startDate, endDate);
 
     // 3. Return combined data
     const result = {
       currency,
-      historical: historicalRates.map((r) => ({
+      historical: historicalRates.slice(-30).map((r) => ({
         date: r.date,
         value: r.rate,
         type: "historical",

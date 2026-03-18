@@ -9,19 +9,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Loader } from "lucide-react";
 
 const CurrencyForecastViewer = () => {
+  const today = new Date().toISOString().split("T")[0];
   const [selectedPair, setSelectedPair] = useState<string>("");
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
-  );
+  const [startDate, setStartDate] = useState<string>(today);
+  const [endDate, setEndDate] = useState<string>("");
   const [forecastData, setForecastData] = useState<ForecastPoint[]>([]);
   const [historicalData, setHistoricalData] = useState<ForecastPoint[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  // Min = tomorrow, Max = 15 days from today
   const minDate = new Date();
-  minDate.setMonth(minDate.getMonth() - 6);
+  minDate.setDate(minDate.getDate() + 1);
   const minDateString = minDate.toISOString().split("T")[0];
+  const maxDate = new Date();
+  maxDate.setDate(maxDate.getDate() + 15);
+  const maxDateString = maxDate.toISOString().split("T")[0];
 
   const validateForm = () => {
     if (!selectedPair) {
@@ -32,8 +35,8 @@ const CurrencyForecastViewer = () => {
       toast({ title: "Missing Information", description: "Please select both start and end dates.", variant: "destructive" });
       return false;
     }
-    if (new Date(endDate) <= new Date(startDate)) {
-      toast({ title: "Invalid Date Range", description: "End date must be after start date.", variant: "destructive" });
+    if (new Date(endDate) <= new Date(today)) {
+      toast({ title: "Invalid Date Range", description: "To date must be after today.", variant: "destructive" });
       return false;
     }
     return true;
@@ -89,6 +92,7 @@ const CurrencyForecastViewer = () => {
               onSubmit={handleSubmit}
               isLoading={isLoading}
               minDateString={minDateString}
+              maxDateString={maxDateString}
             />
           </div>
 
