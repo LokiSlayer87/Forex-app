@@ -35,8 +35,8 @@ const CurrencyForecastViewer = () => {
       toast({ title: "Missing Information", description: "Please select both start and end dates.", variant: "destructive" });
       return false;
     }
-    if (new Date(endDate) <= new Date(startDate)) {
-      toast({ title: "Invalid Date Range", description: "End date must be after start date.", variant: "destructive" });
+    if (new Date(endDate) <= new Date(today)) {
+      toast({ title: "Invalid Date Range", description: "To date must be after today.", variant: "destructive" });
       return false;
     }
     return true;
