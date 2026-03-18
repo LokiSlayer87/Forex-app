@@ -70,10 +70,9 @@ const ForecastForm = ({
                 id="start-date"
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                min={minDateString}
-                max={endDate}
-                className="w-full"
+                readOnly
+                disabled
+                className="w-full bg-muted cursor-not-allowed"
               />
             </div>
 
@@ -85,12 +84,17 @@ const ForecastForm = ({
                 id="end-date"
                 type="date"
                 value={endDate}
-                readOnly
-                disabled
-                className="w-full bg-muted cursor-not-allowed"
+                onChange={(e) => setEndDate(e.target.value)}
+                min={minDateString}
+                max={maxDateString}
+                className="w-full"
               />
             </div>
           </div>
+
+          <p className="text-xs text-muted-foreground italic">
+            ⚠️ The further the selected date, the lesser the forecast accuracy.
+          </p>
 
           <Button type="submit" className="w-full" disabled={isLoading || !selectedPair}>
             {isLoading ? "Submitting..." : "View Predictions"}
