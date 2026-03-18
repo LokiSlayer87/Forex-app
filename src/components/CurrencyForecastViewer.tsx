@@ -70,8 +70,15 @@ const CurrencyForecastViewer = () => {
     }
   };
 
+  // Filter historical data to only 2 days before current date
+  const twoDaysAgo = new Date();
+  twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+  const twoDaysAgoStr = twoDaysAgo.toISOString().split("T")[0];
+
+  const recentHistorical = historicalData.filter((d) => d.date >= twoDaysAgoStr);
+
   const allData = [
-    ...historicalData.map((d) => ({ id: 0, date: d.date, value: d.value, currency: d.currency })),
+    ...recentHistorical.map((d) => ({ id: 0, date: d.date, value: d.value, currency: d.currency })),
     ...forecastData.map((d, i) => ({ id: i + 1, date: d.date, value: d.value, currency: d.currency })),
   ];
 
