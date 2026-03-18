@@ -16,6 +16,7 @@ interface ForecastFormProps {
   onSubmit: (e: React.FormEvent) => void;
   isLoading: boolean;
   minDateString: string;
+  maxDateString: string;
 }
 
 const ForecastForm = ({
