@@ -87,6 +87,11 @@ const CurrencyForecastViewer = () => {
       <ForecastHeader />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 mb-6">
+          <p className="text-xs sm:text-sm text-destructive font-medium">
+            ⚠️ Disclaimer: The forecasts provided are AI-generated estimates for informational purposes only. We are not responsible for any financial decisions made based on this data. All investment and currency exchange decisions are entirely your own responsibility.
+          </p>
+        </div>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6 mb-6">
           <div className="w-full">
             <ForecastForm
