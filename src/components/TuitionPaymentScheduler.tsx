@@ -1,235 +1,114 @@
-
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CalendarCheck, CalendarPlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Plus, Check, Clock, AlertTriangle, Upload } from "lucide-react";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import PageShell from "@/components/layout/PageShell";
+import DeletePaymentDialog from "@/components/scheduler/DeletePaymentDialog";
+import PaymentForm from "@/components/scheduler/PaymentForm";
+import PaymentRow from "@/components/scheduler/PaymentRow";
+import ReceiptDialog from "@/components/scheduler/ReceiptDialog";
+import { ProgressCard, RemindersCard } from "@/components/scheduler/SchedulerSidebar";
+import { useUserData } from "@/hooks/useUserData";
+import { type Payment, unpaid } from "@/lib/payments";
 
-interface Payment {
-  id: string;
-  university: string;
-  amount: number;
-  dueDate: Date;
-  status: "pending" | "paid" | "overdue";
-  currency: string;
-}
+type OpenDialog = { type: "add" } | { type: "edit" | "delete" | "receipt"; id: string } | null;
 
 const TuitionPaymentScheduler = () => {
-  const [payments, setPayments] = useState<Payment[]>([
-    { id: "1", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-01-15"), status: "pending", currency: "EUR" },
-    { id: "2", university: "Sorbonne University", amount: 3000, dueDate: new Date("2025-04-15"), status: "pending", currency: "EUR" }
-  ]);
+  const { uid, payments, profile, ready, error } = useUserData();
+  const [tab, setTab] = useState<"upcoming" | "paid">("upcoming");
+  const [dialog, setDialog] = useState<OpenDialog>(null);
 
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [formData, setFormData] = useState({
-    university: "", totalAmount: "", paymentType: "", installmentAmount: "",
-    firstPaymentDate: undefined as Date | undefined, frequency: "", currency: "EUR"
-  });
+  const upcoming = unpaid(payments);
+  const paid = payments.filter((p) => p.paidDate).sort((a, b) => b.paidDate!.localeCompare(a.paidDate!) || b.dueDate.localeCompare(a.dueDate));
+  const visible = tab === "upcoming" ? upcoming : paid;
+  const selected = dialog && dialog.type !== "add" ? payments.find((p) => p.id === dialog.id) : undefined;
+  const close = () => setDialog(null);
+  const open = (type: "edit" | "delete" | "receipt", payment: Payment) => () => setDialog({ type, id: payment.id });
 
-  const [notifications, setNotifications] = useState({ threeDays: true, oneDay: true, dayOf: true, forexAlert: false });
-
-  const totalPaid = payments.filter(p => p.status === "paid").reduce((sum, p) => sum + p.amount, 0);
-  const totalAmount = payments.reduce((sum, p) => sum + p.amount, 0);
-  const progressPercentage = totalAmount > 0 ? (totalPaid / totalAmount) * 100 : 0;
-
-  const handleSavePayment = () => {
-    if (!formData.university || !formData.installmentAmount || !formData.firstPaymentDate) return;
-    const newPayment: Payment = {
-      id: Date.now().toString(), university: formData.university,
-      amount: parseFloat(formData.installmentAmount) || 0, dueDate: formData.firstPaymentDate,
-      status: formData.firstPaymentDate < new Date() ? "overdue" : "pending", currency: formData.currency,
-    };
-    setPayments([...payments, newPayment]);
-    setFormData({ university: "", totalAmount: "", paymentType: "", installmentAmount: "", firstPaymentDate: undefined, frequency: "", currency: "EUR" });
-    setShowAddForm(false);
-  };
-
-  const markAsPaid = (id: string) => {
-    setPayments(payments.map(p => p.id === id ? { ...p, status: "paid" as const } : p));
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "paid": return <Check className="h-4 w-4 text-green-600" />;
-      case "overdue": return <AlertTriangle className="h-4 w-4 text-destructive" />;
-      default: return <Clock className="h-4 w-4 text-orange-600" />;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "paid": return "bg-green-100 text-green-800";
-      case "overdue": return "bg-destructive/10 text-destructive";
-      default: return "bg-orange-100 text-orange-800";
-    }
-  };
+  const addButton = (
+    <Button onClick={() => setDialog({ type: "add" })} disabled={!ready} size="lg" className="w-full sm:w-auto">
+      <Plus className="mr-2 h-5 w-5" />Add New Payment
+    </Button>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary to-accent/30 p-4 pb-36">
-      <div className="max-w-md md:max-w-2xl mx-auto space-y-6">
-        <div className="text-center space-y-2 pt-6">
-          <h1 className="text-2xl font-bold text-foreground">Tuition Payment Scheduler</h1>
-          <p className="text-muted-foreground text-sm">Stay on top of your tuition deadlines and never miss a payment.</p>
-        </div>
-
+    <PageShell
+      title="Tuition Payment Scheduler"
+      description="Stay on top of your tuition deadlines and never miss a payment."
+      actions={payments.length > 0 && addButton}
+    >
+      {error ? (
+        <Card className="border-destructive/30 bg-destructive/5"><CardContent className="p-6 text-sm text-destructive">{error}</CardContent></Card>
+      ) : !ready ? (
+        <div className="grid lg:grid-cols-[1fr_20rem] gap-6"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
+      ) : payments.length === 0 ? (
         <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-          <CardHeader className="pb-3"><CardTitle className="text-lg text-center">Payment Progress</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-foreground">€{totalPaid.toLocaleString()} of €{totalAmount.toLocaleString()}</div>
-              <div className="text-sm text-muted-foreground">{Math.round(progressPercentage)}% Complete</div>
+          <CardContent className="py-14 px-6 flex flex-col items-center text-center gap-4">
+            <span className="h-14 w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center"><CalendarPlus className="h-7 w-7" /></span>
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold">No payments yet</h2>
+              <p className="text-sm text-muted-foreground max-w-sm">Add a single payment, or split your tuition into instalments and get every due date at once.</p>
             </div>
-            <Progress value={progressPercentage} className="h-3" />
-            <div className="text-center text-sm text-muted-foreground">Remaining: €{(totalAmount - totalPaid).toLocaleString()}</div>
+            {addButton}
           </CardContent>
         </Card>
-
-        {showAddForm && (
-          <Card className="bg-card/90 backdrop-blur-sm shadow-lg border-0">
-            <CardHeader><CardTitle className="text-lg">Add New Payment</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="university">University Name</Label>
-                <Input id="university" placeholder="e.g., Sorbonne University" value={formData.university} onChange={(e) => setFormData({ ...formData, university: e.target.value })} />
+      ) : (
+        <div className="grid lg:grid-cols-[1fr_20rem] gap-6 items-start">
+          <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0 order-2 lg:order-1">
+            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 sm:p-6">
+              <CardTitle className="text-lg">Payments</CardTitle>
+              <div className="flex gap-1 p-1 rounded-lg bg-muted" role="group" aria-label="Show payments">
+                {([["upcoming", "Upcoming", upcoming.length], ["paid", "Paid", paid.length]] as const).map(([value, label, count]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={tab === value}
+                    onClick={() => setTab(value)}
+                    className={`h-8 px-3 rounded-md text-sm font-medium transition-colors ${tab === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {label} ({count})
+                  </button>
+                ))}
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="totalAmount">Total Amount</Label>
-                  <Input id="totalAmount" placeholder="12000" value={formData.totalAmount} onChange={(e) => setFormData({ ...formData, totalAmount: e.target.value })} />
+            </CardHeader>
+            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+              {visible.length === 0 ? (
+                <div className="py-10 flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
+                  <CalendarCheck className="h-8 w-8 text-green-600" />
+                  {tab === "upcoming" ? "No upcoming payments. You're all caught up!" : "Payments you mark as paid are kept here."}
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="currency">Currency</Label>
-                  <Select value={formData.currency} onValueChange={(value) => setFormData({ ...formData, currency: value })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="EUR">EUR (€)</SelectItem>
-                      <SelectItem value="USD">USD ($)</SelectItem>
-                      <SelectItem value="GBP">GBP (£)</SelectItem>
-                      <SelectItem value="JPY">JPY (¥)</SelectItem>
-                      <SelectItem value="CNY">CNY (¥)</SelectItem>
-                      <SelectItem value="INR">INR (₹)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Payment Type</Label>
-                <Select value={formData.paymentType} onValueChange={(value) => setFormData({ ...formData, paymentType: value })}>
-                  <SelectTrigger><SelectValue placeholder="Select payment type" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="one-time">One-time</SelectItem>
-                    <SelectItem value="semester">Semester</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="installmentAmount">Installment Amount</Label>
-                <Input id="installmentAmount" placeholder="3000" value={formData.installmentAmount} onChange={(e) => setFormData({ ...formData, installmentAmount: e.target.value })} />
-              </div>
-              <div className="space-y-2">
-                <Label>First Payment Due Date</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !formData.firstPaymentDate && "text-muted-foreground")}>
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {formData.firstPaymentDate ? format(formData.firstPaymentDate, "PPP") : "Pick a date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={formData.firstPaymentDate} onSelect={(date) => setFormData({ ...formData, firstPaymentDate: date })} initialFocus className="pointer-events-auto" />
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <div className="space-y-2">
-                <Label>Frequency</Label>
-                <Select value={formData.frequency} onValueChange={(value) => setFormData({ ...formData, frequency: value })}>
-                  <SelectTrigger><SelectValue placeholder="Select frequency" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                    <SelectItem value="semester">Semester</SelectItem>
-                    <SelectItem value="custom">Custom Interval</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Upload Proof of Payment (Optional)</Label>
-                <Button variant="outline" className="w-full"><Upload className="mr-2 h-4 w-4" /> Choose File</Button>
-              </div>
-              <div className="flex gap-2 pt-4">
-                <Button onClick={() => setShowAddForm(false)} variant="outline" className="flex-1">Cancel</Button>
-                <Button className="flex-1" onClick={handleSavePayment}>Save Payment</Button>
-              </div>
+              ) : (
+                <ul className="space-y-3">
+                  {visible.map((payment) => (
+                    <PaymentRow
+                      key={payment.id}
+                      uid={uid!}
+                      payment={payment}
+                      onEdit={open("edit", payment)}
+                      onDelete={open("delete", payment)}
+                      onViewReceipt={open("receipt", payment)}
+                    />
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
-        )}
 
-        <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-          <CardHeader><CardTitle className="text-lg">Upcoming Payments</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {payments.filter(p => p.status !== "paid").length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground py-4">No upcoming payments. You're all caught up!</p>
-            ) : payments.filter(p => p.status !== "paid").map((payment) => (
-              <div key={payment.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <div className="flex items-center gap-3">
-                  {getStatusIcon(payment.status)}
-                  <div>
-                    <div className="font-medium text-sm">{payment.university}</div>
-                    <div className="text-xs text-muted-foreground">Due: {format(payment.dueDate, "MMM dd, yyyy")}</div>
-                  </div>
-                </div>
-                <div className="text-right space-y-1">
-                  <div className="font-bold text-sm">{payment.currency} {payment.amount.toLocaleString()}</div>
-                  <Badge className={cn("text-xs", getStatusColor(payment.status))}>{payment.status}</Badge>
-                  {payment.status === "pending" && (
-                    <Button size="sm" onClick={() => markAsPaid(payment.id)} className="text-xs h-6 px-2">Mark Paid</Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+          <div className="contents lg:block lg:space-y-6 lg:order-2">
+            <div className="order-1"><ProgressCard payments={payments} /></div>
+            <div className="order-3"><RemindersCard uid={uid!} payments={payments} reminders={profile.reminders} /></div>
+          </div>
+        </div>
+      )}
 
-        <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-          <CardHeader><CardTitle className="text-lg">Reminders & Alerts</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="threeDays">3 days before</Label>
-              <Switch id="threeDays" checked={notifications.threeDays} onCheckedChange={(checked) => setNotifications({ ...notifications, threeDays: checked })} />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="oneDay">1 day before</Label>
-              <Switch id="oneDay" checked={notifications.oneDay} onCheckedChange={(checked) => setNotifications({ ...notifications, oneDay: checked })} />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="dayOf">Day of payment</Label>
-              <Switch id="dayOf" checked={notifications.dayOf} onCheckedChange={(checked) => setNotifications({ ...notifications, dayOf: checked })} />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="forexAlert">Forex rate alerts</Label>
-              <Switch id="forexAlert" checked={notifications.forexAlert} onCheckedChange={(checked) => setNotifications({ ...notifications, forexAlert: checked })} />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="fixed bottom-20 left-4 right-4 flex justify-center z-20">
-        <Button onClick={() => setShowAddForm(!showAddForm)} className="px-6 py-3 rounded-full shadow-lg" size="lg">
-          <Plus className="mr-2 h-5 w-5" />
-          {showAddForm ? "Close Form" : "Add New Payment"}
-        </Button>
-      </div>
-    </div>
+      {uid && dialog?.type === "add" && <PaymentForm uid={uid} onClose={close} />}
+      {uid && selected && dialog?.type === "edit" && <PaymentForm uid={uid} payment={selected} onClose={close} />}
+      {uid && selected && dialog?.type === "receipt" && <ReceiptDialog uid={uid} payment={selected} onClose={close} />}
+      {uid && selected && dialog?.type === "delete" && (
+        <DeletePaymentDialog uid={uid} payment={selected} plan={payments.filter((p) => p.planId === selected.planId)} onClose={close} />
+      )}
+    </PageShell>
   );
 };
 

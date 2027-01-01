@@ -18,19 +18,19 @@ const FeaturesSection = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0 hover:shadow-xl transition-all duration-300">
             <CardHeader className="text-center">
               <div className="mx-auto w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
                 <TrendingUp className="h-6 w-6 text-primary" />
               </div>
-              <CardTitle className="text-xl">Live Exchange Rates</CardTitle>
+              <CardTitle className="text-xl">Exchange Rates</CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <p className="text-muted-foreground">
-                Monitor real-time exchange rates for JPY, CNY, USD, and INR against Euro. Get alerts when rates hit your target.
+                Follow daily rates for JPY, CNY, USD and INR against the euro. Get alerts when rates hit your target.
               </p>
-              <Link to="/dashboard">
+              <Link to="/dashboard" className="block">
                 <Button variant="outline" className="w-full">
                   View Rates
                 </Button>
@@ -49,7 +49,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Never miss a tuition payment again. Schedule payments, track progress, and get reminders before due dates.
               </p>
-              <Link to="/tuition-scheduler">
+              <Link to="/tuition-scheduler" className="block">
                 <Button variant="outline" className="w-full">
                   Manage Payments
                 </Button>
@@ -68,7 +68,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Find the best bank for international students. Compare fees, services, and student offers side by side.
               </p>
-              <Link to="/bank-comparison">
+              <Link to="/bank-comparison" className="block">
                 <Button variant="outline" className="w-full">
                   Compare Banks
                 </Button>
@@ -87,7 +87,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Complete guides for international students in France. From visa applications to finding housing.
               </p>
-              <Link to="/blog">
+              <Link to="/blog" className="block">
                 <Button variant="outline" className="w-full">
                   Read Guides
                 </Button>

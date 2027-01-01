@@ -11,7 +11,7 @@ const CTASection = () => {
           Ready to Take Control of Your Student Finances?
         </h2>
         <p className="text-xl text-primary-foreground/80">
-          Join thousands of international students who trust us with their financial planning.
+          Track your tuition, follow exchange rates and compare banks in one place, for free.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <Link to="/signup">
@@ -19,9 +19,9 @@ const CTASection = () => {
               Start Free Today
             </Button>
           </Link>
-          <Link to="/home">
-            <Button size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 px-8 py-4 text-lg">
-              View Dashboard
+          <Link to="/blog">
+            <Button size="lg" variant="outline" className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground px-8 py-4 text-lg">
+              Read Student Guides
             </Button>
           </Link>
         </div>

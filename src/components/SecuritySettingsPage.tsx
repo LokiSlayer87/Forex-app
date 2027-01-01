@@ -1,184 +1,125 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { format } from "date-fns";
+import { CheckCircle2, Download, FileText, KeyRound, LogOut, MailWarning } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import PageShell from "@/components/layout/PageShell";
+import { useAuth } from "@/hooks/useAuth";
+import { todayISO } from "@/lib/dates";
+import { errorMessage } from "@/lib/errors";
+import { downloadFile } from "@/lib/files";
+import { auth } from "@/lib/firebase";
+import { exportUserData } from "@/lib/userStore";
 
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
-import { Shield, Smartphone, Monitor, LogOut, FileText } from 'lucide-react';
-
-interface LoginSession {
-  id: string;
-  device: string;
-  location: string;
-  lastActive: string;
-  current: boolean;
-}
+const CARD = "bg-card/80 backdrop-blur-sm shadow-lg border-0";
+const EMPTY = { current: "", next: "", confirm: "" };
 
 const SecuritySettingsPage = () => {
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [notifications, setNotifications] = useState({
-    loginAlerts: true,
-    securityUpdates: true,
-    dataAccess: false
+  const { user, changePassword, resendVerification, logout } = useAuth();
+  const navigate = useNavigate();
+  const [passwords, setPasswords] = useState(EMPTY);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+
+  const run = async (name: string, action: () => Promise<void>, onError = (message: string) => { toast.error(message); }) => {
+    setBusy(name);
+    try {
+      await action();
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const handlePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (passwords.next.length < 8) return setError("Choose a password with at least 8 characters.");
+    if (passwords.next !== passwords.confirm) return setError("The new passwords do not match.");
+    run("password", async () => {
+      await changePassword(passwords.current, passwords.next);
+      setPasswords(EMPTY);
+      toast.success("Password changed");
+    }, setError);
+  };
+
+  const handleVerify = () => run("verify", async () => {
+    await resendVerification();
+    toast.success("Email sent", { description: `Open the link we sent to ${user?.email}.` });
   });
 
-  const loginSessions: LoginSession[] = [
-    { id: '1', device: 'iPhone 13 - Safari', location: 'Paris, France', lastActive: 'Actif maintenant', current: true },
-    { id: '2', device: 'MacBook Pro - Chrome', location: 'Paris, France', lastActive: 'Il y a 2 heures', current: false },
-    { id: '3', device: 'Android - Firefox', location: 'Lyon, France', lastActive: 'Il y a 3 jours', current: false }
-  ];
+  const handleExport = () => run("export", async () => {
+    const data = await exportUserData(auth.currentUser!);
+    downloadFile(JSON.stringify(data, null, 2), `forex-data-${todayISO()}.json`, "application/json");
+  });
 
-  const dataPermissions = [
-    { name: 'Données de localisation', enabled: true, description: 'Pour les recommandations bancaires locales' },
-    { name: 'Historique de navigation', enabled: false, description: 'Pour personnaliser votre expérience' },
-    { name: 'Données de contact', enabled: true, description: 'Pour les notifications importantes' },
-    { name: 'Préférences financières', enabled: true, description: 'Pour des conseils personnalisés' }
-  ];
-
-  const handleSignOutOtherSessions = () => {
-    alert('Déconnexion de toutes les autres sessions effectuée');
-  };
-
-  const handleSignOutSession = (sessionId: string) => {
-    alert('Session fermée avec succès');
-  };
-
-  const handleToggle2FA = () => {
-    setTwoFactorEnabled(!twoFactorEnabled);
-    alert(twoFactorEnabled ? 'Authentification à deux facteurs désactivée.' : 'Authentification à deux facteurs activée !');
-  };
+  const passwordField = (key: keyof typeof EMPTY, label: string, autoComplete: string) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={key}>{label}</Label>
+      <Input id={key} type="password" autoComplete={autoComplete} required value={passwords[key]} onChange={(e) => setPasswords({ ...passwords, [key]: e.target.value })} />
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary via-accent to-secondary">
-      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">🔐 Sécurité et Confidentialité</h1>
-          <p className="text-muted-foreground">Gérez vos paramètres de sécurité et de confidentialité</p>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5" /> Authentification à Deux Facteurs (2FA)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-medium">Activer l'authentification à deux facteurs</h3>
-                <p className="text-sm text-muted-foreground">Ajoutez une couche de sécurité supplémentaire à votre compte</p>
-              </div>
-              <Switch checked={twoFactorEnabled} onCheckedChange={handleToggle2FA} />
+    <PageShell narrow title="Security and Privacy" description="Keep your account safe and stay in control of your data.">
+      <Card className={CARD}>
+        <CardHeader><CardTitle className="text-lg">Your Sign-in</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            {user?.emailVerified ? <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" /> : <MailWarning className="h-5 w-5 text-orange-600 shrink-0" />}
+            <div className="flex-1 min-w-0">
+              <p className="font-medium truncate">{user?.email}</p>
+              <p className="text-sm text-muted-foreground">{user?.emailVerified ? "Verified" : "Not verified yet. Verify it so you can always recover your account."}</p>
             </div>
-            {twoFactorEnabled && (
-              <div className="mt-4 p-3 bg-green-50 rounded-lg">
-                <p className="text-sm text-green-700">✅ L'authentification à deux facteurs est active</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            {!user?.emailVerified && <Button variant="outline" size="sm" onClick={handleVerify} disabled={busy === "verify"}>Send Verification Email</Button>}
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-border">
+            <p className="text-sm text-muted-foreground">
+              {user?.lastSignIn && <>Last signed in {format(new Date(user.lastSignIn), "MMM d, yyyy 'at' HH:mm")}</>}
+              {user?.createdAt && <><br />Account created {format(new Date(user.createdAt), "MMM d, yyyy")}</>}
+            </p>
+            <Button variant="outline" size="sm" onClick={async () => { await logout(); navigate("/login"); }}><LogOut className="h-4 w-4 mr-2" />Log Out</Button>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Sessions de Connexion</CardTitle>
-            <Button variant="outline" size="sm" onClick={handleSignOutOtherSessions}>
-              <LogOut className="h-4 w-4 mr-2" /> Déconnecter les Autres Sessions
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {loginSessions.map((session) => (
-                <div key={session.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
-                  <div className="flex items-center gap-3">
-                    {session.device.includes('iPhone') || session.device.includes('Android') ? (
-                      <Smartphone className="h-5 w-5 text-muted-foreground" />
-                    ) : (
-                      <Monitor className="h-5 w-5 text-muted-foreground" />
-                    )}
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-medium">{session.device}</h4>
-                        {session.current && <Badge variant="secondary">Actuel</Badge>}
-                      </div>
-                      <p className="text-sm text-muted-foreground">{session.location}</p>
-                      <p className="text-xs text-muted-foreground">{session.lastActive}</p>
-                    </div>
-                  </div>
-                  {!session.current && (
-                    <Button variant="outline" size="sm" onClick={() => handleSignOutSession(session.id)}>
-                      <LogOut className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              ))}
+      <Card className={CARD}>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2"><KeyRound className="h-5 w-5 text-primary" />Change Password</CardTitle>
+          <p className="text-sm text-muted-foreground">Changing it also signs out your other devices.</p>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handlePassword} className="space-y-4">
+            {passwordField("current", "Current Password", "current-password")}
+            <div className="grid sm:grid-cols-2 gap-4">
+              {passwordField("next", "New Password", "new-password")}
+              {passwordField("confirm", "Confirm New Password", "new-password")}
             </div>
-          </CardContent>
-        </Card>
+            {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+            <Button type="submit" disabled={busy === "password"}>{busy === "password" ? "Saving…" : "Change Password"}</Button>
+          </form>
+        </CardContent>
+      </Card>
 
-        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
-          <CardHeader><CardTitle>Notifications de Sécurité</CardTitle></CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium">Alertes de connexion</h4>
-                  <p className="text-sm text-muted-foreground">Recevoir des alertes pour les nouvelles connexions</p>
-                </div>
-                <Switch checked={notifications.loginAlerts} onCheckedChange={(checked) => setNotifications({...notifications, loginAlerts: checked})} />
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium">Mises à jour de sécurité</h4>
-                  <p className="text-sm text-muted-foreground">Notifications sur les nouvelles fonctionnalités de sécurité</p>
-                </div>
-                <Switch checked={notifications.securityUpdates} onCheckedChange={(checked) => setNotifications({...notifications, securityUpdates: checked})} />
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium">Accès aux données</h4>
-                  <p className="text-sm text-muted-foreground">Alertes quand vos données sont consultées</p>
-                </div>
-                <Switch checked={notifications.dataAccess} onCheckedChange={(checked) => setNotifications({...notifications, dataAccess: checked})} />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card/70 backdrop-blur-sm border-border mb-6">
-          <CardHeader><CardTitle>Permissions de Données</CardTitle></CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {dataPermissions.map((permission, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border border-border rounded-lg">
-                  <div>
-                    <h4 className="font-medium">{permission.name}</h4>
-                    <p className="text-sm text-muted-foreground">{permission.description}</p>
-                  </div>
-                  <Switch defaultChecked={permission.enabled} />
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card/70 backdrop-blur-sm border-border">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-muted-foreground" />
-                <div>
-                  <h3 className="font-medium">Politique de Confidentialité</h3>
-                  <p className="text-sm text-muted-foreground">Consultez notre politique de confidentialité mise à jour</p>
-                </div>
-              </div>
-              <Button variant="outline">Lire la Politique</Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+      <Card className={CARD}>
+        <CardHeader><CardTitle className="text-lg">Your Data</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Get a copy of everything ForEX stores about you, including receipts.</p>
+            <Button variant="outline" onClick={handleExport} disabled={busy === "export"} className="shrink-0"><Download className="h-4 w-4 mr-2" />{busy === "export" ? "Preparing…" : "Download My Data"}</Button>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-border">
+            <p className="text-sm text-muted-foreground">See what is stored, where, and who can read it.</p>
+            <Button variant="outline" asChild className="shrink-0"><Link to="/privacy"><FileText className="h-4 w-4 mr-2" />Privacy</Link></Button>
+          </div>
+        </CardContent>
+      </Card>
+    </PageShell>
   );
 };
 

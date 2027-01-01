@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 const HeroSection = () => {
   return (
     <div className="relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
         <div className="text-center space-y-8">
           <div className="space-y-4">
             <h1 className="text-4xl md:text-6xl font-bold text-foreground leading-tight">
@@ -24,17 +24,17 @@ const HeroSection = () => {
                 Get Started Free
               </Button>
             </Link>
-            <Link to="/home">
+            <Link to="/blog">
               <Button size="lg" variant="outline" className="px-8 py-4 text-lg">
-                View Dashboard
+                Read Student Guides
               </Button>
             </Link>
           </div>
 
-          <div className="flex justify-center items-center gap-8 text-sm text-muted-foreground">
+          <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              Live Exchange Rates
+              Daily ECB Exchange Rates
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-primary rounded-full"></div>
@@ -42,7 +42,7 @@ const HeroSection = () => {
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-accent-foreground rounded-full"></div>
-              24/7 Support
+              Private to You
             </div>
           </div>
         </div>

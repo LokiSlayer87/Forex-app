@@ -1,18 +1,21 @@
 
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 
 const SplashScreen = () => {
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
+    if (isLoading) return;
     const timer = setTimeout(() => {
-      navigate('/welcome');
-    }, 2000);
+      navigate(isAuthenticated ? '/home' : '/welcome', { replace: true });
+    }, isAuthenticated ? 600 : 2000);
 
     return () => clearTimeout(timer);
-  }, [navigate]);
+  }, [navigate, isAuthenticated, isLoading]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary via-primary/80 to-accent flex items-center justify-center p-4">

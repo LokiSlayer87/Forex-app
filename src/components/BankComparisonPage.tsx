@@ -1,11 +1,14 @@
-
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { toast } from "sonner";
+import { AlertCircle, BookmarkPlus, Check, Printer, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Download, Building2, Check, X, AlertCircle } from "lucide-react";
+import PageShell from "@/components/layout/PageShell";
+import { useUserData } from "@/hooks/useUserData";
+import { errorMessage } from "@/lib/errors";
+import { addToList, removeFromList, type SavedComparison } from "@/lib/userStore";
 
 interface Bank { id: string; name: string; logo: string; }
 interface Metric { id: string; name: string; icon: string; }
@@ -46,166 +49,185 @@ const bankData: BankData = {
   lcl: { fee: { value: '€8/month', status: 'average' }, opening: { value: '4-6 days', status: 'average' }, sepa: { value: 'Full support', status: 'good' }, english: { value: 'Basic', status: 'poor' }, student: { value: 'Yes', status: 'good' }, atm: { value: '7,500+ ATMs', status: 'good' }, app: { value: '4.0/5', status: 'average' }, transfer: { value: '€15-22', status: 'average' }, virtual: { value: 'Yes', status: 'good' }, support: { value: '3.7/5', status: 'average' } }
 };
 
+const CARD = "bg-card/80 backdrop-blur-sm shadow-lg border-0";
+const MAX_BANKS = 4;
+const MAX_METRICS = 5;
+
+const STATUS = {
+  good: { label: "Good", className: "text-green-700 bg-green-50 hover:bg-green-50", Icon: Check },
+  average: { label: "Average", className: "text-yellow-700 bg-yellow-50 hover:bg-yellow-50", Icon: AlertCircle },
+  poor: { label: "Poor", className: "text-destructive bg-destructive/10 hover:bg-destructive/10", Icon: X },
+};
+
+const toggleItem = (items: string[], id: string, max: number) =>
+  items.includes(id) ? items.filter((item) => item !== id) : items.length < max ? [...items, id] : items;
+
 const BankComparisonPage = () => {
-  const [selectedBanks, setSelectedBanks] = useState<string[]>(['bnp', 'n26']);
-  const [selectedMetrics, setSelectedMetrics] = useState<string[]>(['fee', 'opening', 'english', 'student', 'app']);
+  const { uid, profile, ready } = useUserData();
+  const [selectedBanks, setSelectedBanks] = useState<string[]>(["bnp", "n26"]);
+  const [selectedMetrics, setSelectedMetrics] = useState<string[]>(["fee", "opening", "english", "student", "app"]);
+  const [saving, setSaving] = useState(false);
 
-  const handleBankToggle = (bankId: string) => {
-    setSelectedBanks(prev => prev.includes(bankId) ? prev.filter(id => id !== bankId) : prev.length < 4 ? [...prev, bankId] : prev);
-  };
+  // Always list them in the same order, whatever order they were picked in.
+  const shownBanks = banks.filter((bank) => selectedBanks.includes(bank.id));
+  const shownMetrics = metrics.filter((metric) => selectedMetrics.includes(metric.id));
+  const canCompare = shownBanks.length >= 2 && shownMetrics.length > 0;
 
-  const handleMetricToggle = (metricId: string) => {
-    setSelectedMetrics(prev => prev.includes(metricId) ? prev.filter(id => id !== metricId) : prev.length < 5 ? [...prev, metricId] : prev);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'good': return 'text-green-600 bg-green-50';
-      case 'average': return 'text-yellow-600 bg-yellow-50';
-      case 'poor': return 'text-destructive bg-destructive/10';
-      default: return 'text-muted-foreground bg-muted';
+  const handleSave = async () => {
+    const comparison: SavedComparison = {
+      id: crypto.randomUUID(),
+      name: shownBanks.map((bank) => bank.name).join(" vs "),
+      banks: shownBanks.map((bank) => bank.id),
+      metrics: shownMetrics.map((metric) => metric.id),
+    };
+    const same = (a: string[], b: string[]) => a.join() === b.join();
+    if (profile.comparisons.some((c) => same(c.banks, comparison.banks) && same(c.metrics, comparison.metrics))) {
+      toast("You've already saved this comparison");
+      return;
+    }
+    setSaving(true);
+    try {
+      await addToList(uid!, "comparisons", comparison);
+      toast.success("Comparison saved");
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setSaving(false);
     }
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'good': return <Check className="h-4 w-4" />;
-      case 'average': return <AlertCircle className="h-4 w-4" />;
-      case 'poor': return <X className="h-4 w-4" />;
-      default: return null;
-    }
+  const handleOpen = (comparison: SavedComparison) => {
+    setSelectedBanks(comparison.banks);
+    setSelectedMetrics(comparison.metrics);
+    document.getElementById("comparison")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary via-background to-accent/30">
-      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Link to="/home" className="text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-6 w-6" />
-            </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                <Building2 className="h-6 w-6 text-primary" /> Compare Local Banks
-              </h1>
-              <p className="text-muted-foreground">Find the bank that fits your student life in France.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <PageShell title="Compare Local Banks" description="Find the bank that fits your student life in France.">
+      <div className="grid lg:grid-cols-[22rem_1fr] gap-6 items-start print:block">
+        <div className="space-y-6 print:hidden">
+          <Card className={CARD}>
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg">Choose banks to compare</CardTitle>
+              <p className="text-sm text-muted-foreground">Select 2 to {MAX_BANKS} banks ({selectedBanks.length} selected)</p>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-3">
+              {banks.map((bank) => {
+                const selected = selectedBanks.includes(bank.id);
+                return (
+                  <button
+                    key={bank.id}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={!selected && selectedBanks.length >= MAX_BANKS}
+                    onClick={() => setSelectedBanks((items) => toggleItem(items, bank.id, MAX_BANKS))}
+                    className={`p-3 rounded-lg border-2 text-center transition-colors disabled:opacity-50 ${selected ? "border-primary bg-primary/10" : "border-border bg-card enabled:hover:border-muted-foreground/30"}`}
+                  >
+                    <span className="block text-2xl mb-1" aria-hidden>{bank.logo}</span>
+                    <span className="text-sm font-medium">{bank.name}</span>
+                  </button>
+                );
+              })}
+            </CardContent>
+          </Card>
 
-      <div className="max-w-4xl mx-auto px-4 py-6 pb-24 space-y-6">
-        <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-          <CardHeader>
-            <CardTitle className="text-lg">Choose banks to compare</CardTitle>
-            <p className="text-sm text-muted-foreground">Select 2-4 banks (currently {selectedBanks.length} selected)</p>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {banks.map((bank) => (
-                <div key={bank.id} className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${selectedBanks.includes(bank.id) ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-muted-foreground/30'}`} onClick={() => handleBankToggle(bank.id)}>
-                  <div className="text-center">
-                    <div className="text-2xl mb-1">{bank.logo}</div>
-                    <div className="text-sm font-medium">{bank.name}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-          <CardHeader>
-            <CardTitle className="text-lg">Select comparison metrics</CardTitle>
-            <p className="text-sm text-muted-foreground">Choose up to 5 metrics ({selectedMetrics.length}/5 selected)</p>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Card className={CARD}>
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg">Select comparison metrics</CardTitle>
+              <p className="text-sm text-muted-foreground">Choose up to {MAX_METRICS} ({selectedMetrics.length}/{MAX_METRICS} selected)</p>
+            </CardHeader>
+            <CardContent className="space-y-1">
               {metrics.map((metric) => (
-                <div key={metric.id} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-muted">
-                  <Checkbox id={metric.id} checked={selectedMetrics.includes(metric.id)} onCheckedChange={() => handleMetricToggle(metric.id)} disabled={!selectedMetrics.includes(metric.id) && selectedMetrics.length >= 5} />
-                  <label htmlFor={metric.id} className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                    <span>{metric.icon}</span> {metric.name}
-                  </label>
-                </div>
+                <label key={metric.id} htmlFor={metric.id} className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-muted text-sm font-medium cursor-pointer">
+                  <Checkbox
+                    id={metric.id}
+                    checked={selectedMetrics.includes(metric.id)}
+                    onCheckedChange={() => setSelectedMetrics((items) => toggleItem(items, metric.id, MAX_METRICS))}
+                    disabled={!selectedMetrics.includes(metric.id) && selectedMetrics.length >= MAX_METRICS}
+                  />
+                  <span aria-hidden>{metric.icon}</span>{metric.name}
+                </label>
               ))}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
-        {selectedBanks.length >= 2 && selectedMetrics.length > 0 && (
-          <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0">
-            <CardHeader><CardTitle className="text-lg">Bank Comparison</CardTitle></CardHeader>
+        <div className="space-y-6 min-w-0">
+          <Card id="comparison" className={`${CARD} scroll-mt-20 print:shadow-none`}>
+            <CardHeader className="pb-4 flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+              <CardTitle className="text-lg">Bank Comparison</CardTitle>
+              <div className="flex gap-2 print:hidden">
+                <Button variant="outline" size="sm" onClick={() => window.print()} disabled={!canCompare}><Printer className="h-4 w-4 mr-2" />Print or PDF</Button>
+                <Button size="sm" onClick={handleSave} disabled={!canCompare || saving || !ready}><BookmarkPlus className="h-4 w-4 mr-2" />Save</Button>
+              </div>
+            </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-                <table className="w-full min-w-[500px]">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left p-3 font-medium">Features</th>
-                      {selectedBanks.map((bankId) => {
-                        const bank = banks.find(b => b.id === bankId);
-                        return (
-                          <th key={bankId} className="text-center p-3 font-medium">
-                            <div className="flex flex-col items-center gap-1">
-                              <span className="text-xl">{bank?.logo}</span>
-                              <span className="text-sm">{bank?.name}</span>
-                            </div>
+              {canCompare ? (
+                <div className="overflow-x-auto -mx-6 px-6">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th scope="col" className="text-left py-3 pr-3 font-medium">Features</th>
+                        {shownBanks.map((bank) => (
+                          <th key={bank.id} scope="col" className="py-3 px-1.5 sm:px-3 font-medium text-center">
+                            <span className="block text-xl" aria-hidden>{bank.logo}</span>{bank.name}
                           </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedMetrics.map((metricId) => {
-                      const metric = metrics.find(m => m.id === metricId);
-                      return (
-                        <tr key={metricId} className="border-b border-border hover:bg-muted">
-                          <td className="p-3">
-                            <div className="flex items-center gap-2">
-                              <span>{metric?.icon}</span>
-                              <span className="font-medium">{metric?.name}</span>
-                            </div>
-                          </td>
-                          {selectedBanks.map((bankId) => {
-                            const data = bankData[bankId]?.[metricId];
-                            if (!data) return <td key={bankId} className="p-3 text-center"><Badge variant="outline">N/A</Badge></td>;
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shownMetrics.map((metric) => (
+                        <tr key={metric.id} className="border-b border-border last:border-0">
+                          <th scope="row" className="py-3 pr-3 text-left font-medium"><span aria-hidden>{metric.icon}</span> {metric.name}</th>
+                          {shownBanks.map((bank) => {
+                            const { value, status } = bankData[bank.id][metric.id];
+                            const { className, Icon, label } = STATUS[status];
                             return (
-                              <td key={bankId} className="p-3 text-center">
-                                <Badge className={getStatusColor(data.status)}>
-                                  <span className="flex items-center gap-1">{getStatusIcon(data.status)} {data.value}</span>
-                                </Badge>
+                              <td key={bank.id} className="py-3 px-1.5 sm:px-3 text-center">
+                                <Badge className={`border-0 whitespace-nowrap ${className}`}><Icon className="h-3.5 w-3.5 mr-1" aria-label={label} />{value}</Badge>
                               </td>
                             );
                           })}
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="py-10 text-center text-sm text-muted-foreground">Choose at least 2 banks and 1 metric to compare them.</p>
+              )}
+              <div className="mt-4 pt-4 border-t border-border flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                {Object.values(STATUS).map(({ label, className, Icon }) => (
+                  <span key={label} className="flex items-center gap-1.5"><span className={`rounded-full p-1 ${className}`}><Icon className="h-3 w-3" /></span>{label}</span>
+                ))}
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">These figures are a guide and may be out of date. Check fees and offers on the bank's own website before you open an account.</p>
             </CardContent>
           </Card>
-        )}
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button className="flex items-center gap-2">
-            <Download className="h-4 w-4" /> Download Comparison as PDF
-          </Button>
-          <Button variant="outline" className="flex items-center gap-2">Save This Comparison</Button>
+          {profile.comparisons.length > 0 && (
+            <Card className={`${CARD} print:hidden`}>
+              <CardHeader className="pb-3"><CardTitle className="text-lg">Saved Comparisons</CardTitle></CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-border">
+                  {profile.comparisons.map((comparison) => (
+                    <li key={comparison.id} className="flex items-center gap-2 py-1">
+                      <button type="button" onClick={() => handleOpen(comparison)} className="flex-1 min-w-0 text-left py-2 group">
+                        <span className="block text-sm font-medium group-hover:text-primary transition-colors">{comparison.name}</span>
+                        <span className="text-xs text-muted-foreground">{comparison.metrics.length} {comparison.metrics.length === 1 ? "metric" : "metrics"}</span>
+                      </button>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${comparison.name}`} onClick={() => removeFromList(uid!, "comparisons", comparison).catch((e) => toast.error(errorMessage(e)))}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
         </div>
-
-        <Card className="bg-card/60 backdrop-blur-sm shadow-md border-0">
-          <CardContent className="p-4">
-            <h3 className="font-semibold mb-3">Legend</h3>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2"><Check className="h-4 w-4 text-green-600" /><span>Good</span></div>
-              <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-yellow-600" /><span>Average</span></div>
-              <div className="flex items-center gap-2"><X className="h-4 w-4 text-destructive" /><span>Limited/Poor</span></div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
-    </div>
+    </PageShell>
   );
 };
 

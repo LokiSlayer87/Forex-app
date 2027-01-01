@@ -1,12 +1,19 @@
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onIdTokenChanged, reauthenticateWithCredential,
+  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
+  verifyBeforeUpdateEmail,
+} from "firebase/auth";
+import { auth, isFirebaseConfigured } from "@/lib/firebase";
+import { deleteUserData } from "@/lib/userStore";
 
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-
-interface User {
+export interface User {
   id: string;
   name: string;
   email: string;
-  avatar?: string;
+  emailVerified: boolean;
+  createdAt?: string;
+  lastSignIn?: string;
 }
 
 interface AuthContextType {
@@ -15,122 +22,106 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  changeName: (name: string) => Promise<void>;
+  changeEmail: (password: string, email: string) => Promise<void>;
+  changePassword: (current: string, next: string) => Promise<void>;
+  resendVerification: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (context === undefined) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
+const readUser = (): User | null => {
+  const current = auth.currentUser;
+  return current && {
+    id: current.uid,
+    name: current.displayName || "Student",
+    email: current.email ?? "",
+    emailVerified: current.emailVerified,
+    createdAt: current.metadata.creationTime,
+    lastSignIn: current.metadata.lastSignInTime,
+  };
+};
 
-export const AuthProvider = ({ children }: AuthProviderProps) => {
+const requireUser = () => {
+  if (!auth.currentUser) throw new Error("Sign in again to continue.");
+  return auth.currentUser;
+};
+
+const confirmPassword = async (password: string) => {
+  const current = requireUser();
+  await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email!, password));
+  return current;
+};
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [isLoading, setIsLoading] = useState(isFirebaseConfigured);
 
-  // Mock authentication - replace with real auth logic
   useEffect(() => {
-    const checkAuth = () => {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    if (!isFirebaseConfigured) return;
+    // Email verification happens in another tab, so pick it up when the person comes back.
+    const refresh = () => {
+      const current = auth.currentUser;
+      if (document.visibilityState === "visible" && current && !current.emailVerified) {
+        current.reload().then(() => setUser(readUser())).catch(() => undefined);
       }
-      setIsLoading(false);
     };
-
-    checkAuth();
+    document.addEventListener("visibilitychange", refresh);
+    const unsubscribe = onIdTokenChanged(auth, () => {
+      setUser(readUser());
+      setIsLoading(false);
+    });
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      unsubscribe();
+    };
   }, []);
 
-  // Redirect logic
-  useEffect(() => {
-    if (!isLoading) {
-      // Redirect root to splash screen
-      if (location.pathname === '/') {
-        navigate('/splash', { replace: true });
-      }
-      
-      // Protected routes - redirect to login if not authenticated
-      const protectedRoutes = ['/dashboard', '/profile', '/tuition-scheduler', '/bank-comparison'];
-      if (protectedRoutes.includes(location.pathname) && !user) {
-        navigate('/login', { replace: true });
-      }
-    }
-  }, [user, location.pathname, navigate, isLoading]);
-
-  const login = async (email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      // Mock login - replace with real authentication
-      const mockUser: User = {
-        id: '1',
-        name: 'John Doe',
-        email: email,
-        avatar: '/placeholder.svg'
-      };
-      
-      setUser(mockUser);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      
-      // Navigate to home after login
-      navigate('/home');
-    } catch (error) {
-      throw new Error('Login failed');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const signup = async (name: string, email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      // Mock signup - replace with real registration
-      const newUser: User = {
-        id: Date.now().toString(),
-        name: name,
-        email: email,
-        avatar: '/placeholder.svg'
-      };
-      
-      setUser(newUser);
-      localStorage.setItem('user', JSON.stringify(newUser));
-      
-      // Navigate to home after signup
-      navigate('/home');
-    } catch (error) {
-      throw new Error('Signup failed');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('user');
-    navigate('/login');
-  };
-
-  const value: AuthContextType = {
+  const value = useMemo<AuthContextType>(() => ({
     user,
     isAuthenticated: !!user,
     isLoading,
-    login,
-    signup,
-    logout
-  };
+    login: async (email, password) => {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    },
+    signup: async (name, email, password) => {
+      const { user: created } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      await updateProfile(created, { displayName: name.trim() });
+      setUser(readUser());
+      // The account works without this, so a failed email must not fail the sign-up.
+      sendEmailVerification(created).catch(() => undefined);
+    },
+    logout: () => signOut(auth),
+    resetPassword: async (email) => {
+      try {
+        await sendPasswordResetEmail(auth, email.trim());
+      } catch (error) {
+        // Don't reveal whether an account exists.
+        if ((error as { code?: string }).code !== "auth/user-not-found") throw error;
+      }
+    },
+    changeName: async (name) => {
+      await updateProfile(requireUser(), { displayName: name.trim() });
+      setUser(readUser());
+    },
+    changeEmail: async (password, email) => verifyBeforeUpdateEmail(await confirmPassword(password), email.trim()),
+    changePassword: async (current, next) => updatePassword(await confirmPassword(current), next),
+    resendVerification: () => sendEmailVerification(requireUser()),
+    deleteAccount: async (password) => {
+      const current = await confirmPassword(password);
+      await deleteUserData(current.uid);
+      await deleteUser(current);
+    },
+  }), [user, isLoading]);
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
