@@ -1,315 +1,160 @@
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  BookOpen, BookText, Building2, Calendar, ChevronDown, HelpCircle, Home, LineChart, LogOut, Menu, Shield, TrendingUp,
+  User, X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/useAuth";
+import NotificationBell from "./NotificationBell";
+import UserAvatar from "./UserAvatar";
 
-import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { 
-  NavigationMenu, 
-  NavigationMenuContent, 
-  NavigationMenuItem, 
-  NavigationMenuList, 
-  NavigationMenuTrigger 
-} from '@/components/ui/navigation-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { 
-  Home, 
-  TrendingUp, 
-  Calendar, 
-  Building2, 
-  BookOpen, 
-  HelpCircle, 
-  User, 
-  LogOut,
-  Menu,
-  LayoutDashboard,
-  LineChart
-} from 'lucide-react';
-import { useState } from 'react';
+const mainLinks = [
+  { to: "/home", label: "Home", icon: Home },
+  { to: "/dashboard", label: "Rates", icon: TrendingUp },
+  { to: "/tuition-scheduler", label: "Payments", icon: Calendar },
+  { to: "/currency-forecast", label: "Forecast", icon: LineChart },
+  { to: "/bank-comparison", label: "Banks", icon: Building2 },
+];
 
-interface AppNavigationProps {
-  isAuthenticated?: boolean;
-  user?: {
-    name: string;
-    email: string;
-    avatar?: string;
-  };
-  onLogout?: () => void;
-}
+const resourceLinks = [
+  { to: "/blog", label: "Blog", icon: BookOpen },
+  { to: "/glossary", label: "Glossary", icon: BookText },
+  { to: "/help", label: "Help", icon: HelpCircle },
+];
 
-const AppNavigation = ({ isAuthenticated = false, user, onLogout }: AppNavigationProps) => {
-  const location = useLocation();
+const accountLinks = [
+  { to: "/profile", label: "Profile", icon: User },
+  { to: "/security", label: "Security & privacy", icon: Shield },
+];
+
+const AppNavigation = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    if (onLogout) {
-      onLogout();
-    }
-    navigate('/');
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout();
+    navigate("/login");
   };
 
-  const resourceLinks = [
-    { to: '/blog', label: 'Blog', icon: BookOpen },
-    { to: '/glossary', label: 'Glossary', icon: BookOpen },
-    { to: '/bank-comparison', label: 'Banks', icon: Building2 },
-    { to: '/help', label: 'Help', icon: HelpCircle },
-  ];
+  const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
+  const linkClass = (to: string) =>
+    `flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+      isActive(to) ? "text-primary bg-primary/10" : "text-foreground hover:text-primary hover:bg-muted"
+    }`;
 
-  const authenticatedLinks = [
-    { to: '/home', label: 'Home', icon: Home },
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/tuition-scheduler', label: 'Scheduler', icon: Calendar },
-    { to: '/currency-forecast', label: 'Forecast', icon: LineChart },
-  ];
+  const desktopLinks = isAuthenticated ? mainLinks : [{ to: "/index", label: "Home", icon: Home }, ...resourceLinks];
+  // On phones the main sections are in the bottom bar, so the menu holds everything else.
+  const mobileLinks = isAuthenticated ? [...resourceLinks, ...accountLinks] : desktopLinks;
 
   return (
-    <nav className="bg-card/90 backdrop-blur-md border-b border-border sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav className="bg-card/90 backdrop-blur-md border-b border-border sticky top-0 z-50 print:hidden" aria-label="Main">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link to={isAuthenticated ? "/dashboard" : "/home"} className="flex items-center space-x-2">
-            <img 
-              src="/lovable-uploads/bada1cab-80b3-467b-a050-2be086484d45.png" 
-              alt="ForEX Logo" 
-              className="h-8 w-8"
-            />
+          <Link to={isAuthenticated ? "/home" : "/index"} className="flex items-center gap-2">
+            <img src="/lovable-uploads/bada1cab-80b3-467b-a050-2be086484d45.png" alt="" className="h-8 w-8" />
             <span className="text-xl font-bold text-foreground">ForEX</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden md:flex items-center gap-1">
+            {desktopLinks.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} className={linkClass(to)} aria-current={isActive(to) ? "page" : undefined}>
+                <Icon className="h-4 w-4 hidden lg:block" />
+                {label}
+              </Link>
+            ))}
             {isAuthenticated ? (
-              <>
-                {authenticatedLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      location.pathname === link.to
-                        ? 'text-primary bg-primary/10'
-                        : 'text-foreground hover:text-primary hover:bg-muted'
-                    }`}
-                  >
-                    <link.icon className="h-4 w-4" />
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-
-                <NavigationMenu>
-                  <NavigationMenuList>
-                    <NavigationMenuItem>
-                      <NavigationMenuTrigger className="text-foreground hover:text-primary">
-                        Resources
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent>
-                        <div className="p-4 w-48 bg-card">
-                          {resourceLinks.map((link) => (
-                            <Link
-                              key={link.to}
-                              to={link.to}
-                              className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors"
-                            >
-                              <link.icon className="h-4 w-4" />
-                              <span>{link.label}</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </NavigationMenuContent>
-                    </NavigationMenuItem>
-                  </NavigationMenuList>
-                </NavigationMenu>
-
-                <NavigationMenu>
-                  <NavigationMenuList>
-                    <NavigationMenuItem>
-                      <NavigationMenuTrigger className="p-0">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={user?.avatar} alt={user?.name} />
-                          <AvatarFallback>
-                            {user?.name?.split(' ').map(n => n[0]).join('') || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent>
-                        <div className="p-4 w-56 bg-card">
-                          <div className="border-b border-border pb-2 mb-2">
-                            <p className="font-medium">{user?.name || 'User'}</p>
-                            <p className="text-sm text-muted-foreground">{user?.email}</p>
-                          </div>
-                          <Link
-                            to="/profile"
-                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors"
-                          >
-                            <User className="h-4 w-4" />
-                            <span>Profile Settings</span>
-                          </Link>
-                          <button
-                            onClick={handleLogout}
-                            className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted transition-colors w-full text-left"
-                          >
-                            <LogOut className="h-4 w-4" />
-                            <span>Logout</span>
-                          </button>
-                        </div>
-                      </NavigationMenuContent>
-                    </NavigationMenuItem>
-                  </NavigationMenuList>
-                </NavigationMenu>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/home"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    location.pathname === '/home'
-                      ? 'text-primary bg-primary/10'
-                      : 'text-foreground hover:text-primary hover:bg-muted'
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    resourceLinks.some((l) => isActive(l.to)) ? "text-primary bg-primary/10" : "text-foreground hover:text-primary hover:bg-muted"
                   }`}
                 >
-                  Home
-                </Link>
-                
-                {resourceLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      location.pathname === link.to
-                        ? 'text-primary bg-primary/10'
-                        : 'text-foreground hover:text-primary hover:bg-muted'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-
-                <div className="flex items-center space-x-2">
-                  <Link to="/login">
-                    <Button variant="ghost" size="sm">
-                      Login
-                    </Button>
-                  </Link>
-                  <Link to="/signup">
-                    <Button size="sm">
-                      Sign Up
-                    </Button>
-                  </Link>
-                </div>
-              </>
+                  Resources <ChevronDown className="h-3.5 w-3.5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  {resourceLinks.map(({ to, label, icon: Icon }) => (
+                    <DropdownMenuItem key={to} asChild>
+                      <Link to={to} className="cursor-pointer"><Icon className="h-4 w-4 mr-2" />{label}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <div className="flex items-center gap-2 ml-3">
+                <Button variant="ghost" size="sm" asChild><Link to="/login">Login</Link></Button>
+                <Button size="sm" asChild><Link to="/signup">Sign Up</Link></Button>
+              </div>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-md text-foreground hover:text-primary hover:bg-muted"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
+          <div className="flex items-center gap-1">
+            {isAuthenticated && <NotificationBell />}
+            {isAuthenticated && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="hidden md:inline-flex rounded-full ml-1" aria-label="Account menu">
+                  <UserAvatar />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <p className="truncate">{user?.name}</p>
+                    <p className="text-xs font-normal text-muted-foreground truncate">{user?.email}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {accountLinks.map(({ to, label, icon: Icon }) => (
+                    <DropdownMenuItem key={to} asChild>
+                      <Link to={to} className="cursor-pointer"><Icon className="h-4 w-4 mr-2" />{label}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleLogout} className="cursor-pointer">
+                    <LogOut className="h-4 w-4 mr-2" />Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="md:hidden h-10 w-10 inline-flex items-center justify-center rounded-md text-foreground hover:text-primary hover:bg-muted"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Navigation Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-border py-2">
-            {isAuthenticated ? (
-              <div className="space-y-1">
-                <div className="px-3 py-2 border-b border-border mb-2">
-                  <p className="font-medium">{user?.name || 'User'}</p>
-                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+        {menuOpen && (
+          <div className="md:hidden border-t border-border py-3 space-y-1">
+            {isAuthenticated && (
+              <div className="flex items-center gap-3 px-3 pb-3 mb-2 border-b border-border">
+                <UserAvatar className="h-10 w-10" />
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{user?.name}</p>
+                  <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
                 </div>
-
-                {authenticatedLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      location.pathname === link.to
-                        ? 'text-primary bg-primary/10'
-                        : 'text-foreground hover:text-primary hover:bg-muted'
-                    }`}
-                  >
-                    <link.icon className="h-4 w-4" />
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-
-                <div className="border-t border-border pt-2 mt-2">
-                  <p className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Resources
-                  </p>
-                  {resourceLinks.map((link) => (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
-                    >
-                      <link.icon className="h-4 w-4" />
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                </div>
-
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-muted transition-colors w-full text-left"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Logout</span>
-                </button>
               </div>
+            )}
+            {mobileLinks.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} onClick={() => setMenuOpen(false)} className={linkClass(to)}>
+                <Icon className="h-4 w-4" />{label}
+              </Link>
+            ))}
+            {isAuthenticated ? (
+              <button type="button" onClick={handleLogout} className={`${linkClass("-")} w-full`}>
+                <LogOut className="h-4 w-4" />Logout
+              </button>
             ) : (
-              <div className="space-y-1">
-                <Link
-                  to="/home"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    location.pathname === '/home'
-                      ? 'text-primary bg-primary/10'
-                      : 'text-foreground hover:text-primary hover:bg-muted'
-                  }`}
-                >
-                  Home
-                </Link>
-
-                {resourceLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      location.pathname === link.to
-                        ? 'text-primary bg-primary/10'
-                        : 'text-foreground hover:text-primary hover:bg-muted'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-
-                <div className="border-t border-border pt-2 mt-2 space-y-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full"
-                  >
-                    <Button variant="ghost" size="sm" className="w-full justify-start">
-                      Login
-                    </Button>
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full"
-                  >
-                    <Button size="sm" className="w-full">
-                      Sign Up
-                    </Button>
-                  </Link>
-                </div>
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border">
+                <Button variant="outline" asChild><Link to="/login">Login</Link></Button>
+                <Button asChild><Link to="/signup">Sign Up</Link></Button>
               </div>
             )}
           </div>

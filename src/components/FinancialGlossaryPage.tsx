@@ -1,9 +1,9 @@
-
-import React, { useState, useMemo } from 'react';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import PageShell from "@/components/layout/PageShell";
 
 interface GlossaryEntry {
   french: string;
@@ -42,93 +42,58 @@ const glossaryData: GlossaryEntry[] = [
   { french: "Virement", english: "Transfer", chinese: "转账" }
 ];
 
+/** Ignores accents and case, so "epargne" finds "Épargne". */
+const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const letters = [...new Set(glossaryData.map((entry) => normalize(entry.french)[0].toUpperCase()))].sort();
+
 const FinancialGlossaryPage = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedLetter, setSelectedLetter] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedLetter, setSelectedLetter] = useState("");
 
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-
-  const filteredGlossary = useMemo(() => {
-    let filtered = glossaryData;
-    if (searchTerm) {
-      filtered = filtered.filter(entry =>
-        entry.french.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entry.english.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entry.chinese.includes(searchTerm)
-      );
-    }
-    if (selectedLetter) {
-      filtered = filtered.filter(entry => entry.french.charAt(0).toUpperCase() === selectedLetter);
-    }
-    return filtered.sort((a, b) => a.french.localeCompare(b.french));
+  const entries = useMemo(() => {
+    const query = normalize(searchTerm.trim());
+    return glossaryData
+      .filter((entry) => [entry.french, entry.english, entry.chinese].some((term) => normalize(term).includes(query)))
+      .filter((entry) => !selectedLetter || normalize(entry.french)[0].toUpperCase() === selectedLetter)
+      .sort((a, b) => a.french.localeCompare(b.french, "fr"));
   }, [searchTerm, selectedLetter]);
 
-  const handleLetterClick = (letter: string) => {
-    setSelectedLetter(selectedLetter === letter ? '' : letter);
-    setSearchTerm('');
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary via-accent to-secondary">
-      <div className="bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">📘 Multilingual Financial Glossary</h1>
-          <p className="text-muted-foreground">Discover financial terms in French, English and Chinese</p>
+    <PageShell title="Multilingual Financial Glossary" description="Discover financial terms in French, English and Chinese.">
+      <div className="space-y-4">
+        <div className="relative max-w-lg">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input type="search" aria-label="Search for a financial term" placeholder="Search for a financial term..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setSelectedLetter(""); }} className="pl-11 h-12 rounded-xl bg-card shadow-sm" />
         </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input type="text" placeholder="Search for a financial term..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setSelectedLetter(''); }} className="pl-10 bg-card/70 border-border" />
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-1 justify-center">
-            {alphabet.map((letter) => (
-              <Button key={letter} variant={selectedLetter === letter ? "default" : "outline"} size="sm" onClick={() => handleLetterClick(letter)} className="w-8 h-8 p-0 text-xs">
-                {letter}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mb-4 text-center text-muted-foreground">
-          {filteredGlossary.length} term{filteredGlossary.length !== 1 ? 's' : ''} found
-        </div>
-
-        <div className="space-y-4">
-          {filteredGlossary.map((entry, index) => (
-            <Card key={index} className="bg-card/70 backdrop-blur-sm border-border hover:shadow-md transition-shadow">
-              <CardContent className="p-4">
-                <div className="grid gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">🇫🇷</span>
-                    <h3 className="text-lg font-bold text-foreground">{entry.french}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">🇬🇧</span>
-                    <p className="text-foreground">{entry.english}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">🇨🇳</span>
-                    <p className="text-foreground">{entry.chinese}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="flex flex-wrap gap-1.5">
+          {letters.map((letter) => (
+            <Button key={letter} variant={selectedLetter === letter ? "default" : "outline"} size="sm" aria-pressed={selectedLetter === letter} onClick={() => { setSelectedLetter(selectedLetter === letter ? "" : letter); setSearchTerm(""); }} className="w-9 h-9 p-0">
+              {letter}
+            </Button>
           ))}
         </div>
-
-        {filteredGlossary.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">No terms found for your search.</p>
-          </div>
-        )}
+        <p className="text-sm text-muted-foreground" role="status">{entries.length} {entries.length === 1 ? "term" : "terms"}</p>
       </div>
-    </div>
+
+      {entries.length === 0 ? (
+        <p className="text-center py-12 text-muted-foreground">No terms found for your search.</p>
+      ) : (
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {entries.map((entry) => (
+            <li key={entry.french}>
+              <Card className="bg-card/80 backdrop-blur-sm shadow-sm border-0 h-full">
+                <CardContent className="p-5 space-y-2">
+                  <h2 className="text-lg font-bold" lang="fr"><span className="text-sm mr-2" aria-hidden>🇫🇷</span>{entry.french}</h2>
+                  <p><span className="text-sm mr-2" aria-hidden>🇬🇧</span>{entry.english}</p>
+                  <p lang="zh"><span className="text-sm mr-2" aria-hidden>🇨🇳</span>{entry.chinese}</p>
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </PageShell>
   );
 };
 

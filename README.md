@@ -1,31 +1,45 @@
-# Forex Trading Application
+# ForEX
 
-Welcome to the Forex Trading Application!
+A money guide for international students in France: tuition payment scheduler, exchange rates and alerts, currency forecasts, bank comparison, student guides and a financial glossary.
 
-This application is designed to offer users an intuitive and powerful platform for trading foreign currencies. Built using modern technologies, it provides a seamless user experience and real-time data integration.
+Built with React, TypeScript, Vite, Tailwind CSS and Firebase.
 
-## Technologies Used
-- **React**: A popular JavaScript library for building user interfaces.
-- **TypeScript**: A superset of JavaScript that provides static typing, making the application more robust.
-- **Vite**: A fast development server and build tool that enhances the development experience.
-- **Tailwind CSS**: A utility-first CSS framework for styling that speeds up the design process.
-- **Supabase**: An open-source Firebase alternative that offers a backend database for user authentication and data storage.
+## Connect Firebase (once, about 5 minutes)
 
-## Features
-- Real-time currency exchange rates
-- User authentication and profile management 
-- Interactive trading dashboard
-- Historical data visualization
-- Notifications for market trends and updates
+Accounts and saved data use Firebase's free Spark plan. No card is needed.
 
-## Getting Started
-1. Clone the repository: `git clone https://github.com/LokiSlayer87/Forex-app.git`
-2. Navigate to the project directory: `cd Forex-app`
-3. Install dependencies: `npm install`
-4. Start the development server: `npm run dev`
+1. Go to [console.firebase.google.com](https://console.firebase.google.com) and choose **Create a project**. You can turn Google Analytics off.
+2. Open **Authentication → Get started → Email/Password**, turn on the first switch and save.
+3. Open **Firestore Database → Create database**. Choose a location near your users (for France, `eur3` or `europe-west9`) and **production mode**.
+4. In Firestore, open the **Rules** tab, replace everything with the contents of [`firestore.rules`](firestore.rules) and choose **Publish**. Without this step nothing can be saved.
+5. Open **Project settings** (the gear) **→ General → Your apps**, choose the web icon `</>` and register an app. Copy `apiKey`, `authDomain`, `projectId` and `appId` into [`src/lib/firebaseConfig.ts`](src/lib/firebaseConfig.ts).
 
-## Contributing
-Contributions are welcome! Please post an issue or submit a pull request to the repository.
+The config values are not secrets. The rules are what protect the data: each person can only read and change their own.
 
-## License
-This project is licensed under the MIT License.
+Help Center messages arrive in Firestore under `messages`.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app with your Firebase project |
+| `npm run dev:local` | Runs the app with the [Firebase emulators](https://firebase.google.com/docs/emulator-suite) instead (start them with `npx firebase-tools emulators:start --project demo-forex`) |
+| `npm test` | Tests the schedule, calendar, rates and forecast logic |
+| `npm run typecheck` / `npm run lint` | Checks the code |
+| `npm run build` | Builds the site into `dist` |
+
+## Where the data comes from
+
+- **Exchange rates:** European Central Bank reference rates through the free [Frankfurter API](https://frankfurter.dev), published once per working day.
+- **Forecasts:** calculated in the browser from the last few months of rates (`src/lib/forecast.ts`). They are estimates, not advice.
+- **Bank comparison and guides:** written into the app (`src/components/BankComparisonPage.tsx`, `src/data/blogPosts.ts`). Review them from time to time, because fees and rules change.
+
+## Free plan limits
+
+- Reminders appear inside the app and through the calendar export. Emails would need a paid plan or another service.
+- Receipts are stored in the database, so photos are shrunk and PDFs are limited to about 650 KB.

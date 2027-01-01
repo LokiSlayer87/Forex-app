@@ -6,26 +6,26 @@ import { useNavigate } from "react-router-dom";
 
 const onboardingSteps = [
   {
-    title: "International Transactions",
-    description: "Send money across borders with ease and competitive rates",
+    title: "Know the Right Moment",
+    description: "Follow daily exchange rates and get an alert when yours reaches its target",
     illustration: "🌍",
     buttonText: "Continue"
   },
   {
-    title: "Save money with student deals",
-    description: "Get exclusive discounts and better exchange rates as a student",
-    illustration: "💰",
+    title: "Never Miss a Tuition Payment",
+    description: "Split your tuition into instalments and keep every due date in one place",
+    illustration: "📅",
     buttonText: "Continue"
   },
   {
-    title: "Bank in English",
-    description: "Simple, clear banking designed for international students",
+    title: "Find Your Bank in France",
+    description: "Compare fees, English support and student offers side by side",
     illustration: "🏦",
     buttonText: "Continue"
   },
   {
     title: "Get Started Today",
-    description: "Join thousands of students managing their money smarter",
+    description: "Create a free account and take control of your student finances",
     illustration: "🚀",
     buttonText: "Continue to Login"
   }
