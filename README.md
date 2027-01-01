@@ -10,6 +10,8 @@ Accounts and saved data use Firebase's free Spark plan. No card is needed.
 
 1. Go to [console.firebase.google.com](https://console.firebase.google.com) and choose **Create a project**. You can turn Google Analytics off.
 2. Open **Authentication → Get started → Email/Password**, turn on the first switch and save.
+   - For **Continue with Google**, open **Sign-in method → Add new provider → Google**, turn it on, choose a support email and save.
+   - Then open **Settings → Authorized domains** and add the web address the app runs on, such as `forex-app-nine.vercel.app`. Google sign-in only works on addresses in this list.
 3. Open **Firestore Database → Create database**. Choose a location near your users (for France, `eur3` or `europe-west9`) and **production mode**.
 4. In Firestore, open the **Rules** tab, replace everything with the contents of [`firestore.rules`](firestore.rules) and choose **Publish**. Without this step nothing can be saved.
 5. Open **Project settings** (the gear) **→ General → Your apps**, choose the web icon `</>` and register an app. Copy `apiKey`, `authDomain`, `projectId` and `appId` into [`src/lib/firebaseConfig.ts`](src/lib/firebaseConfig.ts).

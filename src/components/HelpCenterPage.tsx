@@ -26,8 +26,9 @@ const faqs = [
   { category: "Rates", question: "Why does my bank give me a different rate?", answer: "Banks and transfer services add a margin to the reference rate, a fee, or both. Compare the final amount that arrives." },
   { category: "Rates", question: "How do rate alerts work?", answer: "On the Rates page, choose a currency and a target. When the rate gets there, the alert shows under the bell the next time you open ForEX." },
   { category: "Rates", question: "How reliable are the forecasts?", answer: "They are estimates based on recent trends, and exchange rates are hard to predict. Look at the likely range rather than the single number, and don't rely on it for big decisions." },
-  { category: "Account", question: "I forgot my password. What now?", answer: "On the sign-in page, choose Forgot your password? and we'll email you a reset link. Check your spam folder if it doesn't arrive." },
-  { category: "Account", question: "How do I change my details?", answer: "Open Profile to change your name, email, phone number or photo. Your password is on the Security and Privacy page." },
+  { category: "Account", question: "Can I sign in with Google?", answer: "Yes. Choose Continue with Google on the sign-in or sign-up page. If you already have a ForEX account with the same Gmail address, you get that same account." },
+  { category: "Account", question: "I forgot my password. What now?", answer: "On the sign-in page, choose Forgot your password? and we'll email you a reset link. Check your spam folder if it doesn't arrive. If you sign in with Google, you have no ForEX password: choose Continue with Google instead." },
+  { category: "Account", question: "How do I change my details?", answer: "Open Profile to change your name, email, phone number or photo. Your password is on the Security and Privacy page. If you sign in with Google, your email and password are managed by Google." },
   { category: "Account", question: "How do I download or delete my data?", answer: "Choose Download My Data on the Security and Privacy page. To remove everything for good, delete your account from Profile." },
 ];
 

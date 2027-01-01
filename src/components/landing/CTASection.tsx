@@ -1,9 +1,10 @@
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const CTASection = () => {
+  const { state } = useLocation();
   return (
     <div className="py-20 bg-gradient-to-r from-primary to-primary/70 text-primary-foreground">
       <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 space-y-8">
@@ -14,7 +15,7 @@ const CTASection = () => {
           Track your tuition, follow exchange rates and compare banks in one place, for free.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
-          <Link to="/signup">
+          <Link to="/signup" state={state}>
             <Button size="lg" variant="secondary" className="px-8 py-4 text-lg">
               Start Free Today
             </Button>

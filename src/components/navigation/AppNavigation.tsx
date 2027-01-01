@@ -33,14 +33,14 @@ const accountLinks = [
 
 const AppNavigation = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = async () => {
     setMenuOpen(false);
     await logout();
-    navigate("/login");
+    navigate("/index");
   };
 
   const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
@@ -88,8 +88,8 @@ const AppNavigation = () => {
               </DropdownMenu>
             ) : (
               <div className="flex items-center gap-2 ml-3">
-                <Button variant="ghost" size="sm" asChild><Link to="/login">Login</Link></Button>
-                <Button size="sm" asChild><Link to="/signup">Sign Up</Link></Button>
+                <Button variant="ghost" size="sm" asChild><Link to="/login" state={state}>Login</Link></Button>
+                <Button size="sm" asChild><Link to="/signup" state={state}>Sign Up</Link></Button>
               </div>
             )}
           </div>
@@ -153,8 +153,8 @@ const AppNavigation = () => {
               </button>
             ) : (
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border">
-                <Button variant="outline" asChild><Link to="/login">Login</Link></Button>
-                <Button asChild><Link to="/signup">Sign Up</Link></Button>
+                <Button variant="outline" asChild><Link to="/login" state={state}>Login</Link></Button>
+                <Button asChild><Link to="/signup" state={state}>Sign Up</Link></Button>
               </div>
             )}
           </div>

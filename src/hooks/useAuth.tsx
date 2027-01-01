@@ -1,8 +1,8 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onIdTokenChanged, reauthenticateWithCredential,
-  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
-  verifyBeforeUpdateEmail,
+  createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, GoogleAuthProvider, onIdTokenChanged,
+  reauthenticateWithCredential, reauthenticateWithPopup, sendEmailVerification, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signInWithPopup, signOut, updatePassword, updateProfile, verifyBeforeUpdateEmail,
 } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
 import { deleteUserData } from "@/lib/userStore";
@@ -12,6 +12,8 @@ export interface User {
   name: string;
   email: string;
   emailVerified: boolean;
+  /** False for people who only sign in with Google. */
+  hasPassword: boolean;
   createdAt?: string;
   lastSignIn?: string;
 }
@@ -21,6 +23,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -28,6 +31,7 @@ interface AuthContextType {
   changeEmail: (password: string, email: string) => Promise<void>;
   changePassword: (current: string, next: string) => Promise<void>;
   resendVerification: () => Promise<void>;
+  /** People without a password confirm with Google instead. */
   deleteAccount: (password: string) => Promise<void>;
 }
 
@@ -46,6 +50,7 @@ const readUser = (): User | null => {
     name: current.displayName || "Student",
     email: current.email ?? "",
     emailVerified: current.emailVerified,
+    hasPassword: current.providerData.some((p) => p.providerId === EmailAuthProvider.PROVIDER_ID),
     createdAt: current.metadata.creationTime,
     lastSignIn: current.metadata.lastSignInTime,
   };
@@ -55,6 +60,8 @@ const requireUser = () => {
   if (!auth.currentUser) throw new Error("Sign in again to continue.");
   return auth.currentUser;
 };
+
+const googleProvider = () => new GoogleAuthProvider().setCustomParameters({ prompt: "select_account" });
 
 const confirmPassword = async (password: string) => {
   const current = requireUser();
@@ -96,6 +103,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     login: async (email, password) => {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     },
+    loginWithGoogle: async () => {
+      await signInWithPopup(auth, googleProvider());
+    },
     signup: async (name, email, password) => {
       signingUp.current = true;
       try {
@@ -125,7 +135,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     changePassword: async (current, next) => updatePassword(await confirmPassword(current), next),
     resendVerification: () => sendEmailVerification(requireUser()),
     deleteAccount: async (password) => {
-      const current = await confirmPassword(password);
+      const current = requireUser();
+      if (readUser()?.hasPassword) await confirmPassword(password);
+      else await reauthenticateWithPopup(current, googleProvider());
       await deleteUserData(current.uid);
       await deleteUser(current);
     },

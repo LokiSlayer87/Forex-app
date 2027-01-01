@@ -11,7 +11,7 @@ export const isFirebaseConfigured =
 
 const app = initializeApp(
   useEmulators || !isFirebaseConfigured
-    ? { apiKey: "not-configured", projectId: "demo-forex" }
+    ? { apiKey: "not-configured", projectId: "demo-forex", authDomain: "demo-forex.firebaseapp.com" }
     : firebaseConfig,
 );
 
