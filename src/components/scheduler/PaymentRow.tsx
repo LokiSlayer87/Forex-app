@@ -61,19 +61,20 @@ const PaymentRow = ({ uid, payment, onEdit, onDelete, onViewReceipt }: PaymentRo
     toast.success("Receipt saved");
   });
 
+  // On phones the name gets its own line, with the details on the left and the amount and buttons on the right.
   return (
-    <li className="flex items-center gap-3 p-3 sm:p-4 rounded-xl bg-muted/60">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:flex sm:gap-3 p-3 sm:p-4 rounded-xl bg-muted/60">
       <span className={`hidden sm:flex h-10 w-10 rounded-xl items-center justify-center shrink-0 ${icon}`}>
         <Icon className="h-5 w-5" />
       </span>
 
-      <div className="flex-1 min-w-0 space-y-1">
-        <p className="font-medium text-sm sm:text-base truncate">{payment.university}</p>
-        <p className="text-xs sm:text-sm text-muted-foreground">
+      <div className="contents sm:block sm:flex-1 sm:min-w-0 sm:space-y-1">
+        <p className="order-1 col-span-2 font-medium text-sm sm:text-base line-clamp-2 break-words">{payment.university}</p>
+        <p className="order-2 text-xs sm:text-sm text-muted-foreground">
           {payment.paidDate ? `Paid ${formatDate(payment.paidDate)}` : `Due ${formatDate(payment.dueDate)}`}
           {payment.installments > 1 && ` · ${payment.installment} of ${payment.installments}`}
         </p>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="order-4 flex flex-wrap items-center gap-1.5">
           <Badge className={`border-0 font-medium ${badge}`}>{status === "paid" ? "Paid" : describeDue(payment.dueDate, today)}</Badge>
           {payment.hasReceipt && (
             <button type="button" onClick={onViewReceipt} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline py-0.5">
@@ -81,12 +82,12 @@ const PaymentRow = ({ uid, payment, onEdit, onDelete, onViewReceipt }: PaymentRo
             </button>
           )}
         </div>
-        {payment.notes && <p className="text-xs text-muted-foreground break-words whitespace-pre-line">{payment.notes}</p>}
+        {payment.notes && <p className="order-6 col-span-2 text-xs text-muted-foreground break-words whitespace-pre-line">{payment.notes}</p>}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4 shrink-0">
-        <p className="font-bold text-sm sm:text-base tabular-nums whitespace-nowrap">{formatMoney(payment.amount, payment.currency)}</p>
-        <div className="flex items-center">
+      <div className="contents sm:flex sm:items-center sm:gap-4 sm:shrink-0">
+        <p className="order-3 text-right font-bold text-sm sm:text-base tabular-nums whitespace-nowrap">{formatMoney(payment.amount, payment.currency)}</p>
+        <div className="order-5 flex items-center justify-end -mr-2 sm:mr-0">
           {!payment.paidDate && (
             <Button size="sm" onClick={handleMarkPaid} disabled={busy}>Mark Paid</Button>
           )}

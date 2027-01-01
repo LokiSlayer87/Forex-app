@@ -104,14 +104,14 @@ const BankComparisonPage = () => {
 
   return (
     <PageShell title="Compare Local Banks" description="Find the bank that fits your student life in France.">
-      <div className="grid lg:grid-cols-[22rem_1fr] gap-6 items-start print:block">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)] gap-6 items-start print:block">
         <div className="space-y-6 print:hidden">
           <Card className={CARD}>
             <CardHeader className="pb-4">
               <CardTitle className="text-lg">Choose banks to compare</CardTitle>
               <p className="text-sm text-muted-foreground">Select 2 to {MAX_BANKS} banks ({selectedBanks.length} selected)</p>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3">
+            <CardContent className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
               {banks.map((bank) => {
                 const selected = selectedBanks.includes(bank.id);
                 return (
@@ -136,7 +136,7 @@ const BankComparisonPage = () => {
               <CardTitle className="text-lg">Select comparison metrics</CardTitle>
               <p className="text-sm text-muted-foreground">Choose up to {MAX_METRICS} ({selectedMetrics.length}/{MAX_METRICS} selected)</p>
             </CardHeader>
-            <CardContent className="space-y-1">
+            <CardContent className="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-1">
               {metrics.map((metric) => (
                 <label key={metric.id} htmlFor={metric.id} className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-muted text-sm font-medium cursor-pointer">
                   <Checkbox
@@ -163,13 +163,13 @@ const BankComparisonPage = () => {
             </CardHeader>
             <CardContent>
               {canCompare ? (
-                <div className="overflow-x-auto -mx-6 px-6">
+                <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border">
-                        <th scope="col" className="text-left py-3 pr-3 font-medium">Features</th>
+                        <th scope="col" className="sticky left-0 z-10 bg-card text-left py-3 pr-2 sm:pr-3 font-medium">Features</th>
                         {shownBanks.map((bank) => (
-                          <th key={bank.id} scope="col" className="py-3 px-1.5 sm:px-3 font-medium text-center">
+                          <th key={bank.id} scope="col" className="py-3 px-1.5 sm:px-3 lg:px-1 xl:px-3 font-medium text-center">
                             <span className="block text-xl" aria-hidden>{bank.logo}</span>{bank.name}
                           </th>
                         ))}
@@ -178,13 +178,13 @@ const BankComparisonPage = () => {
                     <tbody>
                       {shownMetrics.map((metric) => (
                         <tr key={metric.id} className="border-b border-border last:border-0">
-                          <th scope="row" className="py-3 pr-3 text-left font-medium"><span aria-hidden>{metric.icon}</span> {metric.name}</th>
+                          <th scope="row" className="sticky left-0 z-10 bg-card py-3 pr-2 sm:pr-3 text-left text-xs sm:text-sm font-medium"><span aria-hidden className="hidden sm:inline">{metric.icon} </span>{metric.name}</th>
                           {shownBanks.map((bank) => {
                             const { value, status } = bankData[bank.id][metric.id];
                             const { className, Icon, label } = STATUS[status];
                             return (
-                              <td key={bank.id} className="py-3 px-1.5 sm:px-3 text-center">
-                                <Badge className={`border-0 whitespace-nowrap ${className}`}><Icon className="h-3.5 w-3.5 mr-1" aria-label={label} />{value}</Badge>
+                              <td key={bank.id} className="py-3 px-1.5 sm:px-3 lg:px-1 xl:px-3 text-center">
+                                <Badge className={`border-0 whitespace-nowrap px-2 sm:px-2.5 ${className}`}><Icon className="h-3.5 w-3.5 mr-1" aria-label={label} />{value}</Badge>
                               </td>
                             );
                           })}

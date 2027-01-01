@@ -14,7 +14,7 @@ const HeroSection = () => {
               Smart ForEx Solutions for
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-foreground"> International Students</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
               Monitor exchange rates, schedule tuition payments, compare banks, and navigate student life in France with our comprehensive platform designed specifically for international students.
             </p>
           </div>

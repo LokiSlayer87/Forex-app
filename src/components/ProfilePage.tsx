@@ -129,8 +129,8 @@ const ProfilePage = () => {
             <input ref={fileInput} type="file" accept="image/*" className="hidden" aria-label="Choose a profile photo" onChange={(e) => { handlePhoto(e.target.files?.[0]); e.target.value = ""; }} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold truncate">{user?.name}</h2>
-            <p className="text-muted-foreground truncate">{user?.email}</p>
+            <h2 className="text-xl font-semibold break-words">{user?.name}</h2>
+            <p className="text-sm sm:text-base text-muted-foreground break-words">{user?.email}</p>
             {profile.photo && (
               <button type="button" className="text-sm text-primary hover:underline mt-1" disabled={busy} onClick={() => run(() => saveProfile(uid!, { photo: "" }))}>Remove photo</button>
             )}

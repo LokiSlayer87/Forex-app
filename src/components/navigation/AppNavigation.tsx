@@ -55,7 +55,7 @@ const AppNavigation = () => {
 
   return (
     <nav className="bg-card/90 backdrop-blur-md border-b border-border sticky top-0 z-50 print:hidden" aria-label="Main">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl 2xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link to={isAuthenticated ? "/home" : "/index"} className="flex items-center gap-2">
             <img src="/lovable-uploads/bada1cab-80b3-467b-a050-2be086484d45.png" alt="" className="h-8 w-8" />
@@ -69,7 +69,7 @@ const AppNavigation = () => {
                 {label}
               </Link>
             ))}
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <DropdownMenu>
                 <DropdownMenuTrigger
                   className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -86,15 +86,16 @@ const AppNavigation = () => {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
-              <div className="flex items-center gap-2 ml-3">
-                <Button variant="ghost" size="sm" asChild><Link to="/login" state={state}>Login</Link></Button>
-                <Button size="sm" asChild><Link to="/signup" state={state}>Sign Up</Link></Button>
-              </div>
             )}
           </div>
 
           <div className="flex items-center gap-1">
+            {!isAuthenticated && (
+              <div className="hidden md:flex items-center gap-2">
+                <Button variant="ghost" size="sm" asChild><Link to="/login" state={state}>Login</Link></Button>
+                <Button size="sm" asChild><Link to="/signup" state={state}>Sign Up</Link></Button>
+              </div>
+            )}
             {isAuthenticated && <NotificationBell />}
             {isAuthenticated && (
               <DropdownMenu>

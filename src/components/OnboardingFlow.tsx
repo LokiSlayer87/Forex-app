@@ -81,7 +81,7 @@ const OnboardingFlow = () => {
 
           <button 
             onClick={() => navigate('/login')}
-            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
+            className="mt-3 p-1 text-sm text-muted-foreground hover:text-foreground"
           >
             Skip to Login
           </button>

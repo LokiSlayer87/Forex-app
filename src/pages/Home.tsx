@@ -52,16 +52,16 @@ const NextPayment = () => {
   return (
     <Link to="/tuition-scheduler" className="block">
       <Card className={`bg-gradient-to-r ${view.bg} text-primary-foreground border-0 shadow-lg hover:shadow-xl transition-shadow`}>
-        <CardContent className="p-5 flex items-center gap-4">
-          <span className="w-12 h-12 rounded-xl bg-primary-foreground/20 flex items-center justify-center shrink-0"><view.Icon className="h-6 w-6" /></span>
+        <CardContent className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-foreground/20 flex items-center justify-center shrink-0"><view.Icon className="h-6 w-6" /></span>
           <div className="flex-1 min-w-0">
             {next && banner ? (
               <>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-semibold text-sm">Next Payment</h2>
+                  <h2 className="font-semibold text-sm whitespace-nowrap">Next Payment</h2>
                   <Badge className="bg-primary-foreground/20 hover:bg-primary-foreground/20 text-primary-foreground border-0 text-[11px] px-1.5 py-0">{banner.label}</Badge>
                 </div>
-                <p className="text-2xl font-bold tabular-nums">{formatMoney(next.amount, next.currency)}</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">{formatMoney(next.amount, next.currency)}</p>
                 <p className="text-sm truncate">{next.university}</p>
                 <p className="text-sm">{formatDate(next.dueDate)} · {describeDue(next.dueDate, today)}</p>
               </>
@@ -82,7 +82,7 @@ const NextPayment = () => {
 const SectionTitle = ({ children, to, link }: { children: string; to?: string; link?: string }) => (
   <div className="flex justify-between items-center mb-3">
     <h2 className="text-lg font-semibold">{children}</h2>
-    {to && <Link to={to} className="text-primary text-sm font-medium flex items-center gap-1 hover:underline">{link}<ArrowRight className="h-3.5 w-3.5" /></Link>}
+    {to && <Link to={to} className="text-primary text-sm font-medium flex items-center gap-1 py-2 -my-2 hover:underline">{link}<ArrowRight className="h-3.5 w-3.5" /></Link>}
   </div>
 );
 
