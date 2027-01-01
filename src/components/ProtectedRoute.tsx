@@ -7,8 +7,8 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
 
   if (isLoading) return <FullPageSpinner />;
-  // Remember where they were going so signing in takes them there.
-  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  // Guests start on the index page. It remembers where they were going, so signing in takes them there.
+  if (!isAuthenticated) return <Navigate to="/index" state={{ from: location.pathname }} replace />;
   return <>{children}</>;
 };
 

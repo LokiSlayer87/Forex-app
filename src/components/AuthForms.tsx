@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import GoogleButton from "@/components/GoogleButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
-import { errorMessage } from "@/lib/errors";
+import { errorMessage, isCancelled } from "@/lib/errors";
 import { isFirebaseConfigured } from "@/lib/firebase";
 
 const AuthForms = ({ type }: { type: "login" | "signup" }) => {
-  const { login, signup, resetPassword, isAuthenticated } = useAuth();
+  const { login, loginWithGoogle, signup, resetPassword, isAuthenticated } = useAuth();
   const location = useLocation();
   const [mode, setMode] = useState<"form" | "reset" | "sent">("form");
   const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
@@ -46,6 +47,18 @@ const AuthForms = ({ type }: { type: "login" | "signup" }) => {
     }
   };
 
+  const handleGoogle = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      await loginWithGoogle();
+    } catch (err) {
+      if (!isCancelled(err)) setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const field = (name: keyof typeof form, label: string, inputType: string, autoComplete: string) => (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
@@ -69,6 +82,15 @@ const AuthForms = ({ type }: { type: "login" | "signup" }) => {
             <p className="mb-4 rounded-lg bg-orange-100 text-orange-800 text-sm p-3">
               Accounts aren't connected yet. Add your Firebase settings to <code>src/lib/firebaseConfig.ts</code> to turn on sign-in. The README has the steps.
             </p>
+          )}
+
+          {!resetting && (
+            <>
+              <GoogleButton onClick={handleGoogle} disabled={busy || !isFirebaseConfigured} />
+              <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+                or use your email
+              </div>
+            </>
           )}
 
           {mode === "sent" ? (

@@ -3,9 +3,14 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import { TrendingUp, Calendar, Building2, BookOpen } from "lucide-react";
 
 const FeaturesSection = () => {
+  const { isAuthenticated } = useAuth();
+  // These pages need an account, so guests sign in first and then land on the page they chose.
+  const appLink = (path: string) => (isAuthenticated ? { to: path } : { to: "/login", state: { from: path } });
+
   return (
     <div className="py-20 bg-card/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,7 +35,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Follow daily rates for JPY, CNY, USD and INR against the euro. Get alerts when rates hit your target.
               </p>
-              <Link to="/dashboard" className="block">
+              <Link {...appLink("/dashboard")} className="block">
                 <Button variant="outline" className="w-full">
                   View Rates
                 </Button>
@@ -49,7 +54,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Never miss a tuition payment again. Schedule payments, track progress, and get reminders before due dates.
               </p>
-              <Link to="/tuition-scheduler" className="block">
+              <Link {...appLink("/tuition-scheduler")} className="block">
                 <Button variant="outline" className="w-full">
                   Manage Payments
                 </Button>
@@ -68,7 +73,7 @@ const FeaturesSection = () => {
               <p className="text-muted-foreground">
                 Find the best bank for international students. Compare fees, services, and student offers side by side.
               </p>
-              <Link to="/bank-comparison" className="block">
+              <Link {...appLink("/bank-comparison")} className="block">
                 <Button variant="outline" className="w-full">
                   Compare Banks
                 </Button>

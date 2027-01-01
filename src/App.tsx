@@ -59,7 +59,7 @@ const AppContent = () => {
       {showNavigation && <AppNavigation />}
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
-          <Route path="/" element={<Navigate to="/splash" replace />} />
+          <Route path="/" element={<ProtectedRoute><Navigate to="/home" replace /></ProtectedRoute>} />
           <Route path="/splash" element={<Splash />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/onboarding" element={<Onboarding />} />

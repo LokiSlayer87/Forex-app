@@ -83,17 +83,21 @@ const SecuritySettingsPage = () => {
               {user?.lastSignIn && <>Last signed in {format(new Date(user.lastSignIn), "MMM d, yyyy 'at' HH:mm")}</>}
               {user?.createdAt && <><br />Account created {format(new Date(user.createdAt), "MMM d, yyyy")}</>}
             </p>
-            <Button variant="outline" size="sm" onClick={async () => { await logout(); navigate("/login"); }}><LogOut className="h-4 w-4 mr-2" />Log Out</Button>
+            <Button variant="outline" size="sm" onClick={async () => { await logout(); navigate("/index"); }}><LogOut className="h-4 w-4 mr-2" />Log Out</Button>
           </div>
         </CardContent>
       </Card>
 
       <Card className={CARD}>
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2"><KeyRound className="h-5 w-5 text-primary" />Change Password</CardTitle>
-          <p className="text-sm text-muted-foreground">Changing it also signs out your other devices.</p>
+          <CardTitle className="text-lg flex items-center gap-2"><KeyRound className="h-5 w-5 text-primary" />{user?.hasPassword ? "Change Password" : "Password"}</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {user?.hasPassword
+              ? "Changing it also signs out your other devices."
+              : "You sign in with Google, so you have no ForEX password. You can change your Google password in your Google account."}
+          </p>
         </CardHeader>
-        <CardContent>
+        {user?.hasPassword && <CardContent>
           <form onSubmit={handlePassword} className="space-y-4">
             {passwordField("current", "Current Password", "current-password")}
             <div className="grid sm:grid-cols-2 gap-4">
@@ -103,7 +107,7 @@ const SecuritySettingsPage = () => {
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
             <Button type="submit" disabled={busy === "password"}>{busy === "password" ? "Saving…" : "Change Password"}</Button>
           </form>
-        </CardContent>
+        </CardContent>}
       </Card>
 
       <Card className={CARD}>

@@ -15,7 +15,7 @@ import PageShell from "@/components/layout/PageShell";
 import UserAvatar from "@/components/navigation/UserAvatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserData } from "@/hooks/useUserData";
-import { errorMessage } from "@/lib/errors";
+import { errorMessage, isCancelled } from "@/lib/errors";
 import { prepareAvatar } from "@/lib/files";
 import { saveProfile } from "@/lib/userStore";
 
@@ -54,8 +54,9 @@ const PersonalInfo = ({ onChangeEmail }: { onChangeEmail: () => void }) => {
         <Label htmlFor="email">Email</Label>
         <div className="flex gap-2">
           <Input id="email" value={user?.email ?? ""} readOnly className="bg-muted text-muted-foreground" />
-          <Button type="button" variant="outline" onClick={onChangeEmail}>Change</Button>
+          {user?.hasPassword && <Button type="button" variant="outline" onClick={onChangeEmail}>Change</Button>}
         </div>
+        {!user?.hasPassword && <p className="text-xs text-muted-foreground">This is the Google account you sign in with.</p>}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="phone">Phone (Optional)</Label>
@@ -87,7 +88,7 @@ const ProfilePage = () => {
     try {
       await action();
     } catch (error) {
-      toast.error(errorMessage(error));
+      if (!isCancelled(error)) toast.error(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -111,7 +112,7 @@ const ProfilePage = () => {
     e.preventDefault();
     run(async () => {
       await deleteAccount(password);
-      navigate("/welcome", { replace: true });
+      navigate("/index", { replace: true });
       toast.success("Your account and data were deleted");
     });
   };
@@ -184,10 +185,10 @@ const ProfilePage = () => {
         <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-            <AlertDialogDescription>Your payments, receipts, alerts, messages and profile are deleted for good. Enter your password to confirm.</AlertDialogDescription>
+            <AlertDialogDescription>Your payments, receipts, alerts, messages and profile are deleted for good. {user?.hasPassword ? "Enter your password to confirm." : "Google will ask you to confirm it's you."}</AlertDialogDescription>
           </AlertDialogHeader>
           <form onSubmit={handleDelete} className="space-y-4">
-            <div className="space-y-1.5"><Label htmlFor="delete-password">Password</Label><Input id="delete-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+            {user?.hasPassword && <div className="space-y-1.5"><Label htmlFor="delete-password">Password</Label><Input id="delete-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>}
             <AlertDialogFooter>
               <AlertDialogCancel type="button" disabled={busy}>Cancel</AlertDialogCancel>
               <Button type="submit" variant="destructive" disabled={busy}>{busy ? "Deleting…" : "Delete Everything"}</Button>

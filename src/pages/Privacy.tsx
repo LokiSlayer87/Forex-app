@@ -5,6 +5,7 @@ import PageShell from "@/components/layout/PageShell";
 const sections = [
   { title: "What ForEX stores", items: [
     "Your name, email address and password. The password is handled by Firebase Authentication and nobody can read it.",
+    "If you sign in with Google, Google shares your name, email address and profile picture link with ForEX. It never shares your Google password.",
     "What you add yourself: phone number, photo, payments, notes, receipts, rate alerts, saved articles and saved bank comparisons.",
     "Messages you send through the Help Center.",
   ] },
