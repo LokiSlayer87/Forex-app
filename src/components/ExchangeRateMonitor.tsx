@@ -13,7 +13,7 @@ import RatesError from "@/components/rates/RatesError";
 import Sparkline from "@/components/rates/Sparkline";
 import { useRates } from "@/hooks/useRates";
 import { formatDate } from "@/lib/dates";
-import { CURRENCIES, formatRate } from "@/lib/money";
+import { CURRENCIES, formatRate, formatMoney } from "@/lib/money";
 import { latestRate, RATE_CURRENCIES } from "@/services/ratesService";
 
 const ExchangeRateMonitor = () => {
@@ -91,7 +91,7 @@ const ExchangeRateMonitor = () => {
                     <div className="bg-muted rounded-lg px-3 py-2.5 flex flex-wrap justify-between gap-x-3 text-sm">
                       <span className="text-muted-foreground">€{amount.toLocaleString("en-US")} is</span>
                       <span className="font-semibold tabular-nums">
-                        {code} {(amount * rate).toLocaleString("en-US", { maximumFractionDigits: CURRENCIES[code].decimals })}
+                        {formatMoney(amount * rate, code)}
                       </span>
                     </div>
                   </CardContent>
