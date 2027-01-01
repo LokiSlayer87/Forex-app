@@ -112,11 +112,11 @@ const AuthForms = ({ type }: { type: "login" | "signup" }) => {
 
           <div className="mt-6 space-y-3 text-center text-sm text-muted-foreground">
             {resetting ? (
-              <button type="button" className="text-primary hover:text-primary/80 font-medium" onClick={() => { setMode("form"); setError(""); }}>Back to sign in</button>
+              <button type="button" className="py-1 text-primary hover:text-primary/80 font-medium" onClick={() => { setMode("form"); setError(""); }}>Back to sign in</button>
             ) : (
               <>
                 {!isSignup && (
-                  <p><button type="button" className="text-primary hover:text-primary/80 font-medium" onClick={() => { setMode("reset"); setError(""); }}>Forgot your password?</button></p>
+                  <p><button type="button" className="py-1 text-primary hover:text-primary/80 font-medium" onClick={() => { setMode("reset"); setError(""); }}>Forgot your password?</button></p>
                 )}
                 <p>
                   {isSignup ? "Already have an account? " : "Don't have an account? "}

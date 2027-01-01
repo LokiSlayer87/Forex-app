@@ -78,14 +78,14 @@ const ExchangeRateMonitor = () => {
                         <p className="text-xs text-muted-foreground mt-1">vs previous day</p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4 items-end">
+                    <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-4 items-end">
                       <div>
                         <p className="text-xs text-muted-foreground">€1 =</p>
                         <p className="text-2xl sm:text-3xl font-bold tabular-nums">{formatRate(rate)}</p>
                       </div>
                       <div>
                         <Sparkline points={points.slice(-30)} currency={CURRENCIES[code].name} />
-                        <p className="text-xs text-muted-foreground text-center">Last 30 working days</p>
+                        <p className="text-xs text-muted-foreground text-center whitespace-nowrap">Last 30 working days</p>
                       </div>
                     </div>
                     <div className="bg-muted rounded-lg px-3 py-2.5 flex flex-wrap justify-between gap-x-3 text-sm">

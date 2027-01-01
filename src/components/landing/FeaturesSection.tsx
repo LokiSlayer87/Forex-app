@@ -3,22 +3,20 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
+import { useAppLink } from "@/hooks/useAppLink";
 import { TrendingUp, Calendar, Building2, BookOpen } from "lucide-react";
 
 const FeaturesSection = () => {
-  const { isAuthenticated } = useAuth();
-  // These pages need an account, so guests sign in first and then land on the page they chose.
-  const appLink = (path: string) => (isAuthenticated ? { to: path } : { to: "/login", state: { from: path } });
+  const appLink = useAppLink();
 
   return (
-    <div className="py-20 bg-card/50">
+    <div className="py-14 md:py-20 bg-card/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-4 mb-16">
+        <div className="text-center space-y-4 mb-10 md:mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
             Everything You Need as an International Student
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             From currency monitoring to bank comparison, we've got your financial needs covered.
           </p>
         </div>

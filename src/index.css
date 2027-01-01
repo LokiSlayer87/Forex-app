@@ -92,3 +92,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* On phones sonner ignores the offset set in App.tsx, which puts messages on top of the header. */
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-y-position="top"] {
+    top: 76px !important;
+  }
+}

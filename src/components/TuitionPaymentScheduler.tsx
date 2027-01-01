@@ -54,9 +54,9 @@ const TuitionPaymentScheduler = () => {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid lg:grid-cols-[1fr_20rem] gap-6 items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
           <Card className="bg-card/80 backdrop-blur-sm shadow-lg border-0 order-2 lg:order-1">
-            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 sm:p-6">
+            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 flex-wrap p-4 sm:p-6">
               <CardTitle className="text-lg">Payments</CardTitle>
               <div className="flex gap-1 p-1 rounded-lg bg-muted" role="group" aria-label="Show payments">
                 {([["upcoming", "Upcoming", upcoming.length], ["paid", "Paid", paid.length]] as const).map(([value, label, count]) => (

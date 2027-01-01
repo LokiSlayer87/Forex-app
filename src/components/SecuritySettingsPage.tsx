@@ -70,13 +70,13 @@ const SecuritySettingsPage = () => {
       <Card className={CARD}>
         <CardHeader><CardTitle className="text-lg">Your Sign-in</CardTitle></CardHeader>
         <CardContent className="space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {user?.emailVerified ? <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" /> : <MailWarning className="h-5 w-5 text-orange-600 shrink-0" />}
             <div className="flex-1 min-w-0">
-              <p className="font-medium truncate">{user?.email}</p>
+              <p className="font-medium break-words">{user?.email}</p>
               <p className="text-sm text-muted-foreground">{user?.emailVerified ? "Verified" : "Not verified yet. Verify it so you can always recover your account."}</p>
             </div>
-            {!user?.emailVerified && <Button variant="outline" size="sm" onClick={handleVerify} disabled={busy === "verify"}>Send Verification Email</Button>}
+            {!user?.emailVerified && <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleVerify} disabled={busy === "verify"}>Send Verification Email</Button>}
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-border">
             <p className="text-sm text-muted-foreground">

@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 const CTASection = () => {
   const { state } = useLocation();
   return (
-    <div className="py-20 bg-gradient-to-r from-primary to-primary/70 text-primary-foreground">
+    <div className="py-14 md:py-20 bg-gradient-to-r from-primary to-primary/70 text-primary-foreground">
       <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 space-y-8">
         <h2 className="text-3xl md:text-4xl font-bold">
           Ready to Take Control of Your Student Finances?
         </h2>
-        <p className="text-xl text-primary-foreground/80">
+        <p className="text-lg md:text-xl text-primary-foreground/80">
           Track your tuition, follow exchange rates and compare banks in one place, for free.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
