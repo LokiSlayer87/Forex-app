@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onIdTokenChanged, reauthenticateWithCredential,
   sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
@@ -65,6 +65,7 @@ const confirmPassword = async (password: string) => {
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(isFirebaseConfigured);
+  const signingUp = useRef(false);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -77,6 +78,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     document.addEventListener("visibilitychange", refresh);
     const unsubscribe = onIdTokenChanged(auth, () => {
+      // Firebase signs a new account in before its name is saved. Wait for the name.
+      if (signingUp.current) return;
       setUser(readUser());
       setIsLoading(false);
     });
@@ -94,11 +97,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     },
     signup: async (name, email, password) => {
-      const { user: created } = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      await updateProfile(created, { displayName: name.trim() });
-      setUser(readUser());
-      // The account works without this, so a failed email must not fail the sign-up.
-      sendEmailVerification(created).catch(() => undefined);
+      signingUp.current = true;
+      try {
+        const { user: created } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        // The account works without these, so a failure must not fail the sign-up.
+        await updateProfile(created, { displayName: name.trim() }).catch(() => undefined);
+        sendEmailVerification(created).catch(() => undefined);
+      } finally {
+        signingUp.current = false;
+        setUser(readUser());
+      }
     },
     logout: () => signOut(auth),
     resetPassword: async (email) => {
